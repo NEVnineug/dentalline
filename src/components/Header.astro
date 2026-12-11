@@ -1,0 +1,332 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { services } from '../data/services';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const nav = [
+  { href: '/price/', label: 'Ціни' },
+  { href: '/likari/', label: 'Лікарі' },
+  { href: '/portf/', label: 'Роботи' },
+  { href: '/#reviews', label: 'Відгуки' },
+  { href: '/kontakty/', label: 'Контакти' },
+];
+const isActive = (href: string) => href !== '/#reviews' && path.startsWith(href.replace(/\/$/, ''));
+const serviceActive = services.some((s) => path.startsWith('/' + s.slug));
+const phone = site.phones[0];
+---
+<header class="hdr" data-header>
+  <div class="container hdr__in">
+    <a class="hdr__logo" href={url('/')} aria-label="Dental Line — на головну">
+      <Logo />
+    </a>
+
+    <nav class="hdr__nav" aria-label="Головне меню">
+      <div class="hdr__drop" data-drop>
+        <button class:list={['hdr__link', { 'is-active': serviceActive }]} type="button" aria-expanded="false" aria-controls="mega" data-drop-btn>
+          Послуги <Icon name="chevron" size={16} class="hdr__chev" />
+        </button>
+        <div class="mega" id="mega" data-drop-panel>
+          <div class="mega__grid">
+            {services.map((s) => (
+              <a class="mega__item" href={url('/' + s.slug + '/')}>
+                <span class="mega__icon" set:html={s.icon} />
+                <span>
+                  <span class="mega__title">{s.nav}</span>
+                  <span class="mega__desc">{s.short}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <aside class="mega__promo">
+            <span class="eyebrow">Перший крок</span>
+            <p class="mega__promo-title">Консультація — <span class="accent">безкоштовно</span></p>
+            <p class="mega__promo-text">Лікар огляне, відповість на запитання та запропонує план лікування.</p>
+            <button class="btn btn--sm" type="button" data-book>Записатися <Icon name="arrow" size={18} class="arrow" /></button>
+            <a class="link" href={url('/price/')}>Усі ціни <Icon name="arrow" size={16} /></a>
+          </aside>
+        </div>
+      </div>
+      {nav.map((n) => (
+        <a class:list={['hdr__link', { 'is-active': isActive(n.href) }]} href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+    </nav>
+
+    <div class="hdr__actions">
+      <a class="hdr__phone" href={phone.href}>
+        <span class="hdr__status" data-open-status><i></i><span>Графік роботи</span></span>
+        <span class="hdr__num">{phone.display}</span>
+      </a>
+      <a class="hdr__icon-btn hdr__icon-btn--phone" href={phone.href} aria-label={'Зателефонувати ' + phone.display}>
+        <Icon name="phone" size={20} />
+      </a>
+      <button class="btn btn--sm hdr__cta" type="button" data-book>Записатися</button>
+      <button class="hdr__icon-btn hdr__burger" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mnav" data-menu-btn>
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mnav" id="mnav" data-menu hidden>
+    <div class="mnav__body">
+      <p class="mnav__label">Послуги</p>
+      <ul class="mnav__services">
+        {services.map((s) => (
+          <li><a href={url('/' + s.slug + '/')}><span class="mega__icon" set:html={s.icon} />{s.nav}</a></li>
+        ))}
+      </ul>
+      <ul class="mnav__links">
+        {nav.map((n) => (
+          <li><a href={url(n.href)} data-menu-close>{n.label}<Icon name="arrow" size={20} /></a></li>
+        ))}
+      </ul>
+      <div class="mnav__contacts">
+        {site.phones.map((p) => <a class="mnav__phone" href={p.href}>{p.display}</a>)}
+        <p class="mnav__hours">{site.hours.slice(0, 2).map((h) => `${h.days}: ${h.time}`).join(' · ')}</p>
+        <p class="mnav__hours">{site.addressFull}</p>
+        <div class="row" style="--row:10px">
+          <a class="soc" href={site.social.viber} aria-label="Viber"><Icon name="viber" size={22} /></a>
+          <a class="soc" href={site.social.telegram} target="_blank" rel="noopener" aria-label="Telegram"><Icon name="telegram" size={22} /></a>
+          <a class="soc" href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" size={22} /></a>
+          <a class="soc" href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" size={22} /></a>
+        </div>
+      </div>
+    </div>
+    <div class="mnav__foot">
+      <button class="btn btn--lg btn--block" type="button" data-book>Записатися на консультацію</button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    color: var(--on-ink);
+    transition: transform var(--t) var(--ease);
+  }
+  .hdr::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--header-h) - 1px) 0 auto;
+    height: 1px;
+    background: var(--ink-line);
+    opacity: 0;
+    transition: opacity var(--t) var(--ease);
+  }
+  .hdr::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--header-h);
+    background: rgba(18, 18, 18, 0.94);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    opacity: 0;
+    transition: opacity var(--t) var(--ease);
+    pointer-events: none;
+  }
+  :global(.is-scrolled) .hdr::before,
+  :global(.menu-open) .hdr::before { opacity: 1; }
+  :global(.menu-open) .hdr::before { background: var(--ink); }
+  :global(.is-scrolled) .hdr::after { opacity: 1; }
+  .hdr__in {
+    position: relative;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .hdr__logo {
+    width: 150px;
+    flex: none;
+    color: #fff;
+    transition: opacity var(--t-fast);
+  }
+  .hdr__logo:hover { opacity: 0.85; }
+
+  .hdr__nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-inline: auto;
+  }
+  .hdr__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-head);
+    font-weight: 550;
+    font-size: 0.9375rem;
+    color: rgba(243, 246, 248, 0.82);
+    transition: color var(--t-fast), background-color var(--t-fast);
+  }
+  .hdr__link:hover,
+  .hdr__drop.is-open .hdr__link { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .hdr__link.is-active { color: #fff; }
+  .hdr__link.is-active::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+  .hdr__link :global(.hdr__chev) { transition: transform var(--t) var(--ease); opacity: 0.7; }
+  .hdr__drop.is-open :global(.hdr__chev) { transform: rotate(180deg); }
+
+  /* Mega menu */
+  .hdr__drop { position: static; }
+  .mega {
+    position: absolute;
+    top: calc(100% - 4px);
+    left: 50%;
+    width: min(980px, calc(100vw - 48px));
+    transform: translate(-50%, 8px);
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 8px;
+    padding: 8px;
+    border-radius: var(--r-l);
+    background: var(--ink-1);
+    border: 1px solid var(--ink-line);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--t) var(--ease), transform var(--t) var(--ease), visibility var(--t);
+  }
+  .mega::before { content: ''; position: absolute; inset: -16px 0 auto; height: 16px; }
+  .hdr__drop.is-open .mega { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  .mega__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .mega__item {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    padding: 16px;
+    border-radius: var(--r-m);
+    transition: background-color var(--t-fast);
+  }
+  .mega__item:hover { background: rgba(255, 255, 255, 0.05); }
+  .mega__item:hover .mega__title { color: var(--blue); }
+  .mega__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(54, 188, 255, 0.1);
+    color: var(--blue);
+  }
+  .mega__icon :global(svg) { width: 24px; height: 24px; }
+  .mega__title { display: block; font-family: var(--font-head); font-weight: 650; font-size: 0.975rem; color: #fff; margin-bottom: 4px; transition: color var(--t-fast); }
+  .mega__desc { display: block; font-size: 0.85rem; line-height: 1.45; color: var(--on-ink-muted); }
+  .mega__promo {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 24px;
+    border-radius: var(--r-m);
+    background: linear-gradient(160deg, rgba(54, 188, 255, 0.16), rgba(0, 116, 174, 0.06) 60%), var(--ink-2);
+  }
+  .mega__promo-title { margin: 0; font-family: var(--font-head); font-weight: 650; font-size: 1.3rem; line-height: 1.2; color: #fff; }
+  .mega__promo-text { margin: 0; font-size: 0.9rem; color: var(--on-ink-muted); }
+  .mega__promo .btn { justify-self: start; margin-top: 4px; }
+
+  /* Actions */
+  .hdr__actions { display: flex; align-items: center; gap: 12px; flex: none; }
+  .hdr__phone { display: grid; text-align: right; line-height: 1.2; padding: 4px 6px; }
+  .hdr__num { font-family: var(--font-head); font-weight: 650; font-size: 1rem; color: #fff; letter-spacing: -0.01em; transition: color var(--t-fast); }
+  .hdr__phone:hover .hdr__num { color: var(--blue); }
+  .hdr__status { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 0.75rem; color: var(--on-ink-muted); }
+  .hdr__status i { width: 7px; height: 7px; border-radius: 50%; background: var(--on-ink-soft); }
+  .hdr__status[data-state='open'] i { background: var(--success); box-shadow: 0 0 0 3px rgba(47, 182, 124, 0.2); }
+  .hdr__icon-btn {
+    display: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-line-strong);
+    color: #fff;
+    transition: background-color var(--t-fast), border-color var(--t-fast);
+  }
+  .hdr__icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+  .hdr__burger { position: relative; }
+  .hdr__burger span {
+    position: absolute;
+    left: 13px;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform var(--t) var(--ease), opacity var(--t-fast), top var(--t) var(--ease);
+  }
+  .hdr__burger span:nth-child(1) { top: 16px; }
+  .hdr__burger span:nth-child(2) { top: 22px; }
+  .hdr__burger span:nth-child(3) { top: 28px; width: 12px; }
+  .hdr__burger[aria-expanded='true'] span:nth-child(1) { top: 22px; transform: rotate(45deg); }
+  .hdr__burger[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
+  .hdr__burger[aria-expanded='true'] span:nth-child(3) { top: 22px; width: 18px; transform: rotate(-45deg); }
+
+  /* Mobile nav */
+  .mnav {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .mnav[hidden] { display: none; }
+  .mnav:not([hidden]) { animation: mnav-in var(--t) var(--ease); }
+  @keyframes mnav-in { from { opacity: 0; transform: translateY(-8px); } }
+  .mnav__body { flex: 1; overflow-y: auto; padding: 12px var(--gutter) 24px; overscroll-behavior: contain; }
+  .mnav__label { margin: 8px 0 6px; font-family: var(--font-accent); font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); }
+  .mnav__services { list-style: none; display: grid; gap: 2px; margin-bottom: 18px; }
+  .mnav__services a { display: flex; align-items: center; gap: 14px; padding: 10px 0; font-family: var(--font-head); font-weight: 600; font-size: 1.02rem; color: #fff; }
+  .mnav__services .mega__icon { width: 40px; height: 40px; }
+  .mnav__links { list-style: none; border-top: 1px solid var(--ink-line); }
+  .mnav__links a {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--ink-line);
+    font-family: var(--font-head); font-weight: 650; font-size: 1.35rem; letter-spacing: -0.02em; color: #fff;
+  }
+  .mnav__links a :global(svg) { color: var(--blue); }
+  .mnav__contacts { display: grid; gap: 8px; margin-top: 24px; }
+  .mnav__phone { font-family: var(--font-head); font-weight: 650; font-size: 1.25rem; color: #fff; }
+  .mnav__hours { margin: 0; font-size: 0.9rem; color: var(--on-ink-muted); }
+  .mnav__foot { padding: 16px var(--gutter) calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ink-line); }
+  .soc {
+    display: grid; place-items: center;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06); color: #fff;
+    transition: background-color var(--t-fast), color var(--t-fast);
+  }
+  .soc:hover { background: var(--blue); color: var(--ink); }
+
+  @media (max-width: 1180px) {
+    .hdr__phone { display: none; }
+  }
+  @media (max-width: 1060px) {
+    .hdr__nav { display: none; }
+    .hdr__icon-btn { display: grid; }
+    .hdr__actions { margin-left: auto; }
+  }
+  @media (min-width: 1061px) {
+    .mnav { display: none !important; }
+  }
+  @media (max-width: 560px) {
+    .hdr__cta { display: none; }
+    .hdr__logo { width: 128px; }
+  }
+</style>

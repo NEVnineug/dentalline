@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import PriceList from '../../components/PriceList.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import { prices, priceCategories, byCat } from '../../data/prices';
+import { services } from '../../data/services';
+import { site } from '../../data/site';
+import { url } from '../../lib/url';
+
+const groups = priceCategories.map((c) => ({ ...c, items: byCat([c.id]) })).filter((g) => g.items.length);
+// Прив'язка категорії прайсу до сторінки послуги та ключа для форми
+const svcFor = (cat: string) => services.find((s) => s.priceCats.includes(cat as any));
+const total = prices.length + 1;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'OfferCatalog',
+  name: 'Ціни на стоматологічні послуги Dental Line',
+  itemListElement: prices.map((p) => ({
+    '@type': 'Offer',
+    name: p.name,
+    price: String(p.value),
+    priceCurrency: p.currency === '€' ? 'EUR' : 'UAH',
+  })),
+};
+---
+<Base
+  title="Ціни на стоматологічні послуги в Івано-Франківську — Dental Line"
+  description={`Повний прайс клініки Dental Line: ${total} позицій — діагностика, лікування карієсу, канали під мікроскопом, коронки й вініри, імплантація, брекети, гігієна. Консультація — безкоштовно.`}
+  jsonLd={ld}
+>
+  <PageHero
+    title="Ціни на стоматологічні послуги"
+    lead={`Повний прайс клініки — ${total} позицій. Знайдіть послугу через пошук або оберіть напрям.`}
+    eyebrow="Прайс-лист"
+    crumbs={[{ label: 'Ціни' }]}
+    compact
+  >
+    <div slot="aside" class="pr-free">
+      <span class="pr-free__ic"><Icon name="gift" size={28} /></span>
+      <div>
+        <p class="pr-free__t">Консультація — безкоштовно</p>
+        <p class="pr-free__s">Лікар огляне та запропонує план лікування з точною вартістю.</p>
+      </div>
+      <button class="btn btn--sm" type="button" data-book>Записатися</button>
+    </div>
+  </PageHero>
+
+  <section class="section theme-light pr" data-price aria-label="Прайс-лист">
+    <div class="pr__bar">
+      <div class="container pr__bar-in">
+        <label class="pr__search">
+          <Icon name="search" size={20} />
+          <span class="sr-only">Пошук послуги</span>
+          <input type="search" placeholder="Пошук: коронка, імплант, гігієна…" data-price-search autocomplete="off" />
+          <button type="button" class="pr__clear" data-price-clear hidden aria-label="Очистити пошук"><Icon name="close" size={18} /></button>
+        </label>
+        <nav class="pills pr__nav" data-price-nav aria-label="Напрями">
+          {groups.map((g) => <a class="pill" href={`#${g.id}`}>{g.label} <span class="count">{g.items.length}</span></a>)}
+        </nav>
+      </div>
+    </div>
+
+    <div class="container pr__grid">
+      <div class="pr__groups">
+        {groups.map((g) => {
+          const svc = svcFor(g.id);
+          return (
+            <section class="pr__group" id={g.id} data-price-group aria-labelledby={`${g.id}-h`}>
+              <header class="pr__group-head">
+                <h2 class="h3" id={`${g.id}-h`}>{g.label}</h2>
+                {svc && <a class="link" href={url('/' + svc.slug + '/')}>Про послугу <Icon name="arrow" size={16} /></a>}
+              </header>
+              <PriceList items={g.items} book={svc?.key} />
+            </section>
+          );
+        })}
+        <p class="pr__empty" data-price-empty hidden>
+          Нічого не знайдено. Спробуйте інший запит або <button type="button" class="link" data-book>запишіться на консультацію</button> — лікар підбере лікування.
+        </p>
+      </div>
+
+      <aside class="pr__aside">
+        <div class="pr__card">
+          <p class="eyebrow">Як формується ціна</p>
+          <ul class="ticks">
+            <li>Остаточну вартість лікар озвучить після огляду та складання плану лікування</li>
+            <li>Вартість деяких ортопедичних конструкцій вказана в євро</li>
+            <li>На імплантацію діє ціна зі знижкою −15%</li>
+            <li>Гарантія на всі стоматологічні послуги</li>
+          </ul>
+          <button class="btn btn--deep btn--block" type="button" data-book>Записатися на консультацію</button>
+          <a class="pr__phone" href={site.phones[0].href}><Icon name="phone" size={18} />{site.phones[0].display}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <CtaSection title="Не знайшли потрібну послугу?" lead="Зателефонуйте або залиште заявку — ми підкажемо вартість і підберемо зручний час для консультації." showMap={false} />
+</Base>
+
+<style>
+  .pr-free {
+    display: grid; grid-template-columns: auto 1fr; gap: 14px 16px; align-items: center;
+    padding: 22px; border-radius: var(--r-l);
+    background: linear-gradient(150deg, rgba(54, 188, 255, 0.16), rgba(0, 116, 174, 0.05) 70%), var(--ink-2);
+    border: 1px solid var(--ink-line);
+    max-width: 460px; justify-self: end;
+  }
+  .pr-free__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: var(--ink); }
+  .pr-free__t { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.15rem; }
+  .pr-free__s { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--on-ink-muted); }
+  .pr-free .btn { grid-column: 1 / -1; justify-self: start; }
+
+  .pr { padding-top: 0; }
+  .pr__bar {
+    position: sticky; top: var(--header-h); z-index: 20;
+    background: rgba(244, 246, 248, 0.92);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .pr__bar-in { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: center; padding-block: 14px; }
+  .pr__search { position: relative; display: flex; align-items: center; }
+  .pr__search > :global(svg) { position: absolute; left: 16px; color: var(--text-soft); pointer-events: none; }
+  .pr__search input {
+    width: 100%; min-height: 48px; padding: 10px 44px 10px 46px;
+    border-radius: var(--r-pill); border: 1.5px solid var(--line); background: var(--white);
+    font-size: 0.95rem;
+    transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  }
+  .pr__search input:focus { outline: none; border-color: var(--blue-deep); box-shadow: 0 0 0 4px rgba(0, 116, 174, 0.14); }
+  .pr__search input::-webkit-search-cancel-button { display: none; }
+  .pr__clear { position: absolute; right: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--text-muted); }
+  .pr__clear:hover { background: var(--paper-2); }
+  .pr__nav .pill { min-height: 40px; padding: 8px 14px; font-size: 0.85rem; }
+
+  .pr__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; padding-top: 48px; }
+  .pr__groups { display: grid; gap: 28px; }
+  .pr__group { padding: 28px 32px 12px; border-radius: var(--r-l); background: var(--white); border: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) + 96px); }
+  .pr__group[hidden] { display: none; }
+  .pr__group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--text); }
+  .pr__group :global(.pl__row:last-child) { border-bottom: 0; }
+  .pr__empty { padding: 32px; border-radius: var(--r-l); background: var(--white); border: 1px dashed var(--line-strong); text-align: center; color: var(--text-muted); }
+  .pr__empty .link { display: inline; padding: 0; }
+  .pr__aside { position: sticky; top: calc(var(--header-h) + 96px); }
+  .pr__card { display: grid; gap: 20px; padding: 28px; border-radius: var(--r-l); background: var(--white); border: 1px solid var(--line); }
+  .pr__card .eyebrow { margin: 0; }
+  .pr__card .ticks { font-size: var(--fs-sm); color: var(--text-muted); }
+  .pr__phone { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-head); font-weight: 650; color: var(--text); }
+  .pr__phone:hover { color: var(--blue-deep); }
+
+  @media (max-width: 1000px) {
+    .pr__grid { grid-template-columns: 1fr; }
+    .pr__aside { position: static; order: -1; display: none; }
+    .pr-free { justify-self: start; }
+  }
+  @media (max-width: 760px) {
+    .pr__bar-in { grid-template-columns: 1fr; gap: 10px; padding-block: 10px; }
+    .pr__group { padding: 20px 18px 6px; }
+    .pr__group-head .link { font-size: 0.85rem; }
+  }
+</style>

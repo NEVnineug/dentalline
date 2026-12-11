@@ -1,0 +1,207 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import BeforeAfter from '../../components/BeforeAfter.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import { cases, caseCategories, type Case } from '../../data/portfolio';
+import { doctorByName, yearsWord } from '../../data/doctors';
+import { serviceByKey } from '../../data/services';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return cases.map((c, i) => ({
+    params: { slug: c.slug },
+    props: { c, prev: cases[(i - 1 + cases.length) % cases.length], next: cases[(i + 1) % cases.length] },
+  }));
+}
+interface Props { c: Case; prev: Case; next: Case }
+const { c, prev, next } = Astro.props;
+const doc = doctorByName(c.doctor);
+const cat = caseCategories.find((x) => x.id === c.cats[0])!;
+const svc = serviceByKey(c.cats[0]);
+const related = cases.filter((x) => x.slug !== c.slug && x.cats.some((k) => c.cats.includes(k))).slice(0, 3);
+const gallery = c.compare ? c.images.slice(2) : c.images.slice(1);
+const full = await Promise.all(c.images.map((im) => getImage({ src: im, width: Math.min(im.width, 1600), format: 'webp', quality: 82 })));
+const date = new Date(c.date).toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+const desc = (c.text.join(' ') || `${c.title} — робота лікаря ${c.doctor} у стоматологічній клініці Dental Line.`).slice(0, 155);
+---
+<Base title={`${c.title} — фото до і після | Dental Line`} description={desc} image={c.images[c.compare ? 1 : 0]} service={c.cats[0]}>
+  <PageHero
+    title={c.title}
+    eyebrow={cat.label}
+    crumbs={[{ label: 'Портфоліо', href: '/portf/' }, { label: c.title }]}
+    compact
+  >
+    <div slot="actions" class="cs-meta">
+      {doc && (
+        <a class="cs-meta__doc" href={url(`/likar/${doc.slug}/`)}>
+          <Image src={doc.photo} alt="" width={88} height={88} widths={[88, 176]} sizes="44px" />
+          <span><small>Лікар</small>{doc.first} {doc.last}</span>
+        </a>
+      )}
+      <span class="cs-meta__date"><Icon name="calendar" size={18} />{date}</span>
+    </div>
+  </PageHero>
+
+  <section class="section theme-light cs">
+    <div class="container cs__grid">
+      <div class="cs__main">
+        <div class="cs__media">
+          {c.compare && c.images.length >= 2 ? (
+            <BeforeAfter before={c.images[0]} after={c.images[1]} alt={c.title} sizes="(max-width: 1000px) 100vw, 820px" hint eager />
+          ) : (
+            <a href={full[0].src} data-lb-item data-alt={c.title} class="cs__single">
+              <Image src={c.images[0]} alt={c.title} widths={[480, 800, 1200]} sizes="(max-width: 1000px) 100vw, 820px" loading="eager" />
+            </a>
+          )}
+        </div>
+
+        {gallery.length > 0 && (
+          <div class="cs__gallery">
+            <h2 class="h3">Етапи та фото роботи</h2>
+            <div class="cs__thumbs">
+              {gallery.map((im, i) => {
+                const idx = c.images.indexOf(im);
+                return (
+                  <a href={full[idx].src} data-lb-item data-alt={`${c.title} — фото ${i + 1}`} class="cs__thumb" aria-label={`Відкрити фото ${i + 1}`}>
+                    <Image src={im} alt={`${c.title} — фото ${i + 1}`} widths={[240, 400]} sizes="(max-width: 760px) 45vw, 200px" />
+                    <span class="cs__zoom"><Icon name="expand" size={18} /></span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <aside class="cs__aside">
+        <div class="cs__card">
+          <h2 class="h3">Про випадок</h2>
+          {c.text.length > 0 ? c.text.map((t) => <p>{t}</p>) : <p class="muted">{c.title}. Детальніше про лікування розповість лікар на консультації.</p>}
+          {c.team && (
+            <div class="cs__team">
+              <p class="cs__label">Лікарі</p>
+              <ul class="ticks">{c.team.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          )}
+          {doc && (
+            <a class="cs__doc" href={url(`/likar/${doc.slug}/`)}>
+              <Image src={doc.photo} alt="" width={128} height={128} widths={[128, 256]} sizes="64px" />
+              <span><b>{doc.first} {doc.last}</b><small>{doc.role}</small><small>{doc.experience} {yearsWord(doc.experience)} досвіду</small></span>
+            </a>
+          )}
+        </div>
+        <div class="cs__cta theme-dark">
+          <p class="cs__cta-t">Хочете такий результат?</p>
+          <p class="cs__cta-s">Запишіться на безкоштовну консультацію — лікар оцінить вашу ситуацію.</p>
+          <button class="btn btn--block" type="button" data-book={svc.key} data-book-msg={`Цікавить: ${c.title}`}>Записатися</button>
+          <a class="link" href={url('/' + svc.slug + '/')}>{svc.nav}: ціни <Icon name="arrow" size={16} /></a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="container">
+      <nav class="cs__pn" aria-label="Інші роботи">
+        <a href={url(`/portfolio/${prev.slug}/`)} rel="prev"><Icon name="arrow-left" size={20} /><span><small>Попередня робота</small>{prev.title}</span></a>
+        <a href={url(`/portfolio/${next.slug}/`)} rel="next"><span><small>Наступна робота</small>{next.title}</span><Icon name="arrow" size={20} /></a>
+      </nav>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="section theme-white" aria-labelledby="rel-title">
+      <div class="container">
+        <div class="rel__head">
+          <h2 class="h2" id="rel-title">Схожі роботи</h2>
+          <a class="link" href={url(`/portf/?cat=${c.cats[0]}`)}>Усі роботи напряму <Icon name="arrow" size={16} /></a>
+        </div>
+        <div class="rel">
+          {related.map((r) => <CaseCard c={r} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaSection service={c.cats[0]} showMap={false} />
+
+  <dialog class="lb" data-lightbox aria-label="Перегляд фото">
+    <img src="" alt="" />
+    <button class="lb__btn lb__close" type="button" data-lb-close aria-label="Закрити"><Icon name="close" size={24} /></button>
+    <button class="lb__btn lb__prev" type="button" data-lb-prev aria-label="Попереднє фото"><Icon name="arrow-left" size={24} /></button>
+    <button class="lb__btn lb__next" type="button" data-lb-next aria-label="Наступне фото"><Icon name="arrow" size={24} /></button>
+    <span class="lb__count" data-lb-count></span>
+  </dialog>
+</Base>
+
+<style>
+  .cs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+  .cs-meta__doc { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-head); font-weight: 650; }
+  .cs-meta__doc:hover { color: var(--blue); }
+  .cs-meta__doc :global(img) { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: top; background: #000; }
+  .cs-meta__doc span { display: grid; line-height: 1.3; }
+  .cs-meta__doc small, .cs-meta__date { font-family: var(--font-body); font-weight: 500; font-size: var(--fs-sm); color: var(--on-ink-muted); }
+  .cs-meta__date { display: inline-flex; align-items: center; gap: 8px; }
+
+  .cs { padding-top: 48px; }
+  .cs__grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
+  .cs__media { border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow-m); background: #0b0b0b; }
+  .cs__single { display: block; }
+  .cs__single :global(img) { width: 100%; height: auto; }
+  .cs__gallery { margin-top: 40px; display: grid; gap: 18px; }
+  .cs__thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .cs__thumb { position: relative; display: block; aspect-ratio: 1; border-radius: var(--r-m); overflow: hidden; background: #0b0b0b; }
+  .cs__thumb :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+  .cs__thumb:hover :global(img) { transform: scale(1.06); }
+  .cs__zoom { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: var(--text); opacity: 0; transition: opacity var(--t-fast); }
+  .cs__thumb:hover .cs__zoom, .cs__thumb:focus-visible .cs__zoom { opacity: 1; }
+
+  .cs__aside { display: grid; gap: 16px; position: sticky; top: calc(var(--header-h) + 24px); }
+  .cs__card { display: grid; gap: 14px; padding: 28px; border-radius: var(--r-l); background: var(--white); border: 1px solid var(--line); }
+  .cs__card p { margin: 0; color: var(--text-muted); }
+  .cs__label { font-family: var(--font-accent); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-deep) !important; margin-bottom: 10px !important; }
+  .cs__team .ticks { font-size: var(--fs-sm); }
+  .cs__doc { display: flex; align-items: center; gap: 14px; margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .cs__doc :global(img) { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; background: #000; }
+  .cs__doc span { display: grid; line-height: 1.4; }
+  .cs__doc b { font-family: var(--font-head); font-weight: 650; }
+  .cs__doc small { font-size: var(--fs-xs); color: var(--text-soft); }
+  .cs__doc:hover b { color: var(--blue-deep); }
+  .cs__cta { display: grid; gap: 12px; padding: 28px; border-radius: var(--r-l); justify-items: start; }
+  .cs__cta-t { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; letter-spacing: -0.02em; }
+  .cs__cta-s { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--on-ink-muted); }
+
+  .cs__pn { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
+  .cs__pn a { display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-radius: var(--r-l); background: var(--white); border: 1px solid var(--line); font-family: var(--font-head); font-weight: 650; line-height: 1.3; transition: border-color var(--t-fast); }
+  .cs__pn a:hover { border-color: var(--blue-deep); }
+  .cs__pn a[rel='next'] { justify-content: flex-end; text-align: right; }
+  .cs__pn span { display: grid; gap: 4px; }
+  .cs__pn small { font-family: var(--font-body); font-weight: 500; font-size: var(--fs-xs); color: var(--text-soft); }
+  .cs__pn :global(svg) { flex: none; color: var(--blue-deep); }
+
+  .rel__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+  .rel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+
+  @media (max-width: 1000px) {
+    .cs__grid { grid-template-columns: 1fr; }
+    .cs__aside { position: static; }
+    .rel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .rel { grid-template-columns: 1fr; }
+    .cs__pn { grid-template-columns: 1fr; }
+  }
+
+  .lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; background: rgba(8, 9, 10, 0.96); display: none; }
+  .lb[open] { display: grid; place-items: center; }
+  .lb::backdrop { background: rgba(0, 0, 0, 0.8); }
+  .lb img { max-width: min(92vw, 1400px); max-height: 84dvh; object-fit: contain; border-radius: var(--r-m); }
+  .lb__btn { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #fff; transition: background-color var(--t-fast); }
+  .lb__btn:hover { background: rgba(255, 255, 255, 0.2); }
+  .lb__close { top: 20px; right: 20px; }
+  .lb__prev { left: 20px; top: 50%; margin-top: -26px; }
+  .lb__next { right: 20px; top: 50%; margin-top: -26px; }
+  .lb__count { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); color: var(--on-ink-muted); font-family: var(--font-accent); letter-spacing: 0.1em; }
+</style>

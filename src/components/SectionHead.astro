@@ -1,0 +1,29 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  align?: 'left' | 'center' | 'split';
+  as?: 'h1' | 'h2';
+  id?: string;
+}
+const { eyebrow, title, lead, align = 'left', as: Tag = 'h2', id } = Astro.props;
+const hasAction = Astro.slots.has('default');
+---
+{align === 'split' ? (
+  <div class="sec-head sec-head--split" data-reveal>
+    <div class="sec-head__text">
+      {eyebrow && <p class="eyebrow" style="margin:0">{eyebrow}</p>}
+      <Tag class="h2" id={id} set:html={title} />
+      {lead && <p class="lead" style="margin:0">{lead}</p>}
+    </div>
+    {hasAction && <div class="sec-head__action"><slot /></div>}
+  </div>
+) : (
+  <div class:list={['sec-head', { 'sec-head--center': align === 'center' }]} data-reveal>
+    {eyebrow && <p class="eyebrow" style="margin:0">{eyebrow}</p>}
+    <Tag class="h2" id={id} set:html={title} />
+    {lead && <p class="lead" style="margin:0">{lead}</p>}
+    {hasAction && <div><slot /></div>}
+  </div>
+)}

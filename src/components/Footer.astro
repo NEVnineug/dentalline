@@ -1,0 +1,120 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { services } from '../data/services';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+const year = new Date().getFullYear();
+---
+<footer class="ftr theme-dark">
+  <div class="container">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <a href={url('/')} class="ftr__logo" aria-label="Dental Line — на головну"><Logo /></a>
+        <p class="ftr__tag">Професійна стоматологія в Івано-Франківську. Гарантія та комфорт для вашої усмішки.</p>
+        <div class="row" style="--row:10px">
+          <a class="soc" href={site.social.viber} aria-label="Написати у Viber"><Icon name="viber" size={20} /></a>
+          <a class="soc" href={site.social.telegram} target="_blank" rel="noopener" aria-label="Написати в Telegram"><Icon name="telegram" size={20} /></a>
+          <a class="soc" href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram"><Icon name="instagram" size={20} /></a>
+          <a class="soc" href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook"><Icon name="facebook" size={20} /></a>
+        </div>
+      </div>
+
+      <nav class="ftr__col" aria-label="Послуги">
+        <p class="ftr__title">Послуги</p>
+        <ul>
+          {services.map((s) => <li><a href={url('/' + s.slug + '/')}>{s.nav}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="ftr__col" aria-label="Клініка">
+        <p class="ftr__title">Клініка</p>
+        <ul>
+          <li><a href={url('/#about')}>Про нас</a></li>
+          <li><a href={url('/likari/')}>Лікарі</a></li>
+          <li><a href={url('/portf/')}>Портфоліо</a></li>
+          <li><a href={url('/price/')}>Ціни</a></li>
+          <li><a href={url('/#reviews')}>Відгуки</a></li>
+          <li><a href={url('/kontakty/')}>Контакти</a></li>
+        </ul>
+      </nav>
+
+      <div class="ftr__col ftr__contacts">
+        <p class="ftr__title">Контакти</p>
+        {site.phones.map((p) => <a class="ftr__phone" href={p.href}>{p.display}</a>)}
+        <a class="ftr__addr" href={site.map.link} target="_blank" rel="noopener"><Icon name="pin" size={18} />{site.addressFull}</a>
+        <ul class="ftr__hours">
+          {site.hours.map((h) => <li><span>{h.days}</span><span>{h.time}</span></li>)}
+        </ul>
+        <button class="btn btn--sm" type="button" data-book>Записатися онлайн</button>
+      </div>
+    </div>
+
+    <div class="ftr__bottom">
+      <p>© {year} {site.legalName}</p>
+      <a href={url('/polityka-konfedenczijnosti/')}>Політика конфіденційності</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    position: relative;
+    padding: clamp(64px, 7vw, 96px) 0 calc(28px + var(--mbar-h, 0px));
+    background: #0d0d0e;
+    overflow: hidden;
+  }
+  .ftr__top {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 0.8fr 1.1fr;
+    gap: 48px 40px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--ink-line);
+  }
+  .ftr__brand { display: grid; gap: 22px; align-content: start; }
+  .ftr__logo { display: block; width: 190px; color: #fff; }
+  .ftr__tag { margin: 0; max-width: 320px; color: var(--on-ink-muted); font-size: var(--fs-sm); }
+  .ftr__title {
+    margin: 0 0 18px;
+    font-family: var(--font-accent);
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .ftr__col ul { list-style: none; display: grid; gap: 10px; }
+  .ftr__col a { color: var(--on-ink-muted); font-size: var(--fs-sm); transition: color var(--t-fast); }
+  .ftr__col a:hover { color: #fff; }
+  .ftr__contacts { display: grid; gap: 10px; align-content: start; justify-items: start; }
+  .ftr .ftr__phone { font-family: var(--font-head); font-weight: 650; font-size: 1.15rem; color: #fff; }
+  .ftr .ftr__phone:hover { color: var(--blue); }
+  .ftr__addr { display: inline-flex; gap: 8px; align-items: flex-start; margin-top: 6px; }
+  .ftr__addr :global(svg) { flex: none; margin-top: 2px; color: var(--blue); }
+  .ftr__hours { margin: 4px 0 10px; width: 100%; max-width: 260px; }
+  .ftr__hours li { display: flex; justify-content: space-between; gap: 16px; font-size: var(--fs-sm); color: var(--on-ink-muted); }
+  .ftr__hours li span:last-child { color: var(--on-ink); }
+  .ftr__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 24px;
+    font-size: var(--fs-xs);
+    color: var(--on-ink-soft);
+  }
+  .ftr__bottom p { margin: 0; }
+  .ftr__bottom a:hover { color: #fff; }
+  .soc {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06); color: #fff;
+    transition: background-color var(--t-fast), color var(--t-fast), transform var(--t-fast);
+  }
+  .soc:hover { background: var(--blue); color: var(--ink); transform: translateY(-2px); }
+  @media (max-width: 1000px) {
+    .ftr__top { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .ftr__top { grid-template-columns: 1fr; gap: 36px; }
+  }
+</style>

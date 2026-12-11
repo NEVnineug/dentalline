@@ -1,0 +1,10 @@
+---
+import logo from '../icons/logo.svg?raw';
+interface Props { class?: string; }
+const { class: cls } = Astro.props;
+---
+<span class:list={['logo', cls]} set:html={logo.replace('<svg ', '<svg role="img" aria-label="Dental Line" ')} />
+<style>
+  .logo { display: inline-block; line-height: 0; color: inherit; }
+  .logo :global(svg) { width: 100%; height: auto; }
+</style>

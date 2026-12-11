@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro';
+import Stars from './Stars.astro';
+import { reviews } from '../data/reviews';
+import { site } from '../data/site';
+interface Props { id?: string; title?: string; theme?: string }
+const { id = 'reviews', title = 'Що кажуть пацієнти', theme = 'theme-white' } = Astro.props;
+const initials = (n: string) => n.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+---
+<section class:list={['section rv', theme]} id={id} aria-labelledby={`${id}-title`}>
+  <div class="container rv__grid">
+    <div class="rv__aside" data-reveal>
+      <p class="eyebrow">Відгуки</p>
+      <h2 class="h2" id={`${id}-title`}>{title}</h2>
+      <div class="rv__score">
+        <Icon name="google" size={34} />
+        <div>
+          <p class="rv__label">{site.rating.label}</p>
+          <Stars n={site.rating.stars} size={20} label="5 зірок у Google" />
+        </div>
+      </div>
+      <p class="rv__count"><b class="num">{site.rating.count}</b> відгуків пацієнтів у Google</p>
+      <a class="btn btn--outline btn--sm" href={site.map.link} target="_blank" rel="noopener">Читати в Google <Icon name="arrow-up-right" size={16} /></a>
+    </div>
+
+    <div class="rv__main" data-scroller>
+      <div class="scroller rv__track" data-track>
+        {reviews.map((r, i) => (
+          <figure class="rv__card" data-reveal style={`--d:${Math.min(i, 3)}`}>
+            <div class="rv__top">
+              <Stars n={5} />
+              <Icon name="google" size={20} label="Відгук з Google" />
+            </div>
+            <blockquote><p>{r.text}</p></blockquote>
+            <figcaption>
+              <span class="rv__avatar" aria-hidden="true">{initials(r.name)}</span>
+              <span>{r.name}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="rv__nav">
+        <button class="icon-btn" type="button" data-prev aria-label="Попередні відгуки"><Icon name="arrow-left" /></button>
+        <button class="icon-btn" type="button" data-next aria-label="Наступні відгуки"><Icon name="arrow" /></button>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .rv__grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .rv__aside { display: grid; gap: 20px; justify-items: start; position: sticky; top: calc(var(--header-h) + 32px); }
+  .rv__aside .eyebrow { margin: 0; }
+  .rv__score { display: flex; align-items: center; gap: 16px; padding: 18px 22px; border-radius: var(--r-m); background: var(--paper); border: 1px solid var(--line); width: 100%; }
+  .rv__label { margin: 0 0 2px; font-family: var(--font-head); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em; text-transform: uppercase; }
+  .rv__count { margin: 0; color: var(--text-muted); }
+  .rv__count b { font-size: 1.6rem; color: var(--text); font-weight: 500; margin-right: 4px; }
+  .rv__main { min-width: 0; }
+  .rv__track { --gap: 16px; grid-auto-columns: minmax(280px, 380px); padding-block: 4px 8px; }
+  .rv__card {
+    display: flex; flex-direction: column; gap: 16px;
+    margin: 0; padding: 26px;
+    border-radius: var(--r-l);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    min-height: 280px;
+  }
+  .rv__top { display: flex; align-items: center; justify-content: space-between; }
+  .rv__card blockquote { margin: 0; flex: 1; font-size: 1.02rem; line-height: 1.6; color: var(--text); }
+  .rv__card figcaption { display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-weight: 650; font-size: 0.95rem; }
+  .rv__avatar {
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--blue-tint); color: var(--blue-deep); font-size: 0.85rem; font-weight: 700;
+  }
+  .rv__nav { display: flex; gap: 10px; margin-top: 24px; }
+  @media (max-width: 1000px) {
+    .rv__grid { grid-template-columns: 1fr; gap: 36px; }
+    .rv__aside { position: static; }
+    .rv__score { width: auto; }
+  }
+</style>

@@ -1,0 +1,272 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Stars from '../components/Stars.astro';
+import SectionHead from '../components/SectionHead.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import CaseCard from '../components/CaseCard.astro';
+import DoctorCard from '../components/DoctorCard.astro';
+import PriceList from '../components/PriceList.astro';
+import ReviewsSection from '../components/ReviewsSection.astro';
+import FaqSection from '../components/FaqSection.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { services, type Service } from '../data/services';
+import { byCat, prices } from '../data/prices';
+import { casesFor } from '../data/portfolio';
+import { doctorsFor, doctorByName } from '../data/doctors';
+import { faqFor } from '../data/faq';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { service: s.slug }, props: { s } }));
+}
+interface Props { s: Service }
+const { s } = Astro.props;
+
+const items = byCat(s.priceCats);
+const from = prices.find((p) => p.name === s.fromLabel);
+const fromText = from ? (from.price.includes('–') ? from.price.split('–')[0].trim() + ' грн' : from.price) : '';
+const works = casesFor(s.key);
+const hero = works.find((c) => c.compare && c.images.length >= 2) ?? works[0];
+const heroDoc = hero ? doctorByName(hero.doctor) : undefined;
+const docs = doctorsFor(s.key);
+const others = services.filter((x) => x.key !== s.key);
+
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalProcedure',
+  name: s.title,
+  description: s.lead,
+  procedureType: 'https://schema.org/TherapeuticProcedure',
+  offers: items.slice(0, 20).map((p) => ({
+    '@type': 'Offer',
+    name: p.name,
+    price: String(p.value),
+    priceCurrency: p.currency === '€' ? 'EUR' : 'UAH',
+  })),
+};
+---
+<Base title={s.seoTitle} description={s.seoDescription} service={s.key} jsonLd={ld} image={hero?.images[1] ?? hero?.images[0]}>
+  <PageHero
+    title={s.title}
+    lead={s.lead}
+    eyebrow="Послуги клініки"
+    crumbs={[{ label: 'Послуги', href: '/#services' }, { label: s.nav }]}
+  >
+    <Fragment slot="actions">
+      <div class="sh__price">
+        <span class="sh__price-ic" set:html={s.icon} />
+        <span><small>{s.fromLabel.replace(' (з використанням мікроскопу)', ' під мікроскопом')}</small><b class="num">від {fromText}</b>{from?.note && <em>{from.note.replace('-15%', '−15%')}</em>}</span>
+      </div>
+      <div class="sh__cta">
+        <button class="btn btn--lg" type="button" data-book={s.key}>Записатися на консультацію <Icon name="arrow" size={18} class="arrow" /></button>
+        <a class="btn btn--ghost btn--lg" href={site.phones[0].href}><Icon name="phone" size={18} />{site.phones[0].display}</a>
+      </div>
+      <ul class="sh__trust">
+        <li><Icon name="gift" size={18} />Консультація — безкоштовно</li>
+        <li><Icon name="shield" size={18} />Гарантія на послуги</li>
+        <li><Icon name="google" size={18} /><Stars size={12} /> {site.rating.count} відгуків</li>
+      </ul>
+    </Fragment>
+    {hero && (
+      <div slot="aside" class="sh__media">
+        <div class="sh__frame">
+          {hero.compare && hero.images.length >= 2 ? (
+            <BeforeAfter before={hero.images[0]} after={hero.images[1]} alt={hero.title} sizes="(max-width: 900px) 100vw, 520px" hint eager />
+          ) : (
+            <Image src={hero.images[0]} alt={hero.title} widths={[480, 720, 960]} sizes="(max-width: 900px) 100vw, 520px" loading="eager" class="sh__img" />
+          )}
+        </div>
+        <a class="sh__case" href={url(`/portfolio/${hero.slug}/`)}>
+          {heroDoc && <Image src={heroDoc.photo} alt="" width={80} height={80} widths={[80, 160]} sizes="40px" />}
+          <span><small>Робота клініки{heroDoc ? ` · ${heroDoc.first} ${heroDoc.last}` : ''}</small><b>{hero.title}</b></span>
+          <Icon name="arrow-up-right" size={18} />
+        </a>
+      </div>
+    )}
+  </PageHero>
+
+  <!-- Що входить -->
+  <section class="section theme-light" aria-labelledby="inc-title">
+    <div class="container inc">
+      <div class="inc__head" data-reveal>
+        <p class="eyebrow">Що ми робимо</p>
+        <h2 class="h2" id="inc-title">{s.title}: напрямки роботи</h2>
+        <p class="lead">Лікар підбере рішення під вашу ситуацію на консультації та пояснить кожен етап лікування.</p>
+      </div>
+      <ul class="inc__list" data-reveal style="--d:1">
+        {s.items.map((it) => (
+          <li><span class="inc__ic"><Icon name="check" size={18} /></span>{it}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Ціни -->
+  <section class="section theme-white" id="prices" aria-labelledby="price-title">
+    <div class="container sp">
+      <div class="sp__aside" data-reveal>
+        <p class="eyebrow">Вартість</p>
+        <h2 class="h2" id="price-title">Вартість лікування</h2>
+        <p class="muted">Остаточну вартість лікар озвучить після огляду та складання плану лікування.{items.some((p) => p.currency === '€') && ' Вартість деяких конструкцій вказана в євро.'}</p>
+        <div class="row">
+          <button class="btn btn--deep" type="button" data-book={s.key}>Записатися <Icon name="arrow" size={18} class="arrow" /></button>
+          <a class="btn btn--outline" href={url('/price/')}>Усі ціни</a>
+        </div>
+      </div>
+      <div class="sp__list" data-reveal style="--d:1">
+        <PriceList items={items} book={s.key} showFree />
+      </div>
+    </div>
+  </section>
+
+  <!-- Роботи -->
+  {works.length > 0 && (
+    <section class="section theme-dark" aria-labelledby="works-title">
+      <div class="container">
+        <SectionHead align="split" id="works-title" eyebrow="Портфоліо" title="Роботи наших лікарів" lead="Фото «до» та «після» з практики клініки Dental Line.">
+          <a class="btn btn--ghost" href={url(`/portf/?cat=${s.key}`)}>Усі роботи напрямку <Icon name="arrow" size={18} class="arrow" /></a>
+        </SectionHead>
+        <div class="works">
+          {works.slice(0, 6).map((c, i) => (
+            <div data-reveal style={`--d:${i % 3}`}><CaseCard c={c} dark /></div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Лікарі -->
+  <section class="section theme-dark-2" aria-labelledby="docs-title">
+    <div class="container">
+      <SectionHead align="split" id="docs-title" eyebrow="Лікарі напрямку" title={docs.length > 1 ? 'Вас лікуватимуть' : 'Вас лікуватиме'}>
+        <a class="btn btn--ghost" href={url('/likari/')}>Уся команда <Icon name="arrow" size={18} class="arrow" /></a>
+      </SectionHead>
+      <div class:list={['sdocs', docs.length > 2 ? 'scroller' : 'sdocs--few']}>
+        {docs.map((d, i) => (
+          <div data-reveal style={`--d:${i}`}>
+            <DoctorCard d={d} />
+            <div class="sdocs__info">
+              <p class="sdocs__bio">{d.bio}</p>
+              {docs.length <= 2 && (
+                <>
+                  <ul class="sdocs__focus">{d.focus.map((f) => <li>{f}</li>)}</ul>
+                  <button class="btn btn--sm btn--ghost" type="button" data-book={s.key} data-book-msg={`Хочу до лікаря: ${d.first} ${d.last}`}>Записатися до лікаря</button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ReviewsSection title="Відгуки пацієнтів" />
+
+  <FaqSection items={faqFor(s.key, 6)} theme="theme-light" />
+
+  <!-- Інші послуги -->
+  <section class="section section--tight theme-white" aria-labelledby="other-title">
+    <div class="container">
+      <h2 class="h3 other__title" id="other-title">Інші послуги клініки</h2>
+      <ul class="other">
+        {others.map((o) => (
+          <li><a href={url('/' + o.slug + '/')}><span class="other__ic" set:html={o.icon} /><span>{o.nav}</span><Icon name="arrow-up-right" size={18} /></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaSection service={s.key} />
+</Base>
+
+<style>
+  .sh__price { display: inline-flex; align-items: center; gap: 16px; padding: 12px 22px 12px 12px; border-radius: var(--r-m); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--ink-line); justify-self: start; }
+  .sh__price-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: rgba(54, 188, 255, 0.12); color: var(--blue); }
+  .sh__price-ic :global(svg) { width: 28px; height: 28px; }
+  .sh__price span:last-child { display: grid; line-height: 1.25; }
+  .sh__price small { font-size: var(--fs-xs); color: var(--on-ink-muted); }
+  .sh__price b { font-size: 1.5rem; font-weight: 500; color: #fff; }
+  .sh__price em { font-style: normal; font-size: var(--fs-xs); font-weight: 700; color: #7be2ae; }
+  .sh__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .sh__trust { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: var(--fs-sm); color: var(--on-ink-muted); }
+  .sh__trust li { display: inline-flex; align-items: center; gap: 8px; }
+  .sh__trust li > :global(svg:first-child) { color: var(--blue); }
+  .sh__media { position: relative; display: grid; gap: 14px; }
+  .sh__frame { border-radius: var(--r-xl); overflow: hidden; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45); background: #0b0b0b; }
+  .sh__frame :global(.sh__img) { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .sh__case { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; border-radius: var(--r-m); background: var(--ink-2); border: 1px solid var(--ink-line); transition: border-color var(--t-fast); }
+  .sh__case:hover { border-color: var(--blue); }
+  .sh__case :global(img) { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: top; background: #000; }
+  .sh__case span { flex: 1; display: grid; line-height: 1.35; }
+  .sh__case small { font-size: var(--fs-xs); color: var(--on-ink-muted); }
+  .sh__case b { font-family: var(--font-head); font-weight: 650; font-size: 0.9rem; }
+  .sh__case > :global(svg) { color: var(--blue); flex: none; }
+  @media (max-width: 560px) {
+    .sh__cta .btn { width: 100%; }
+  }
+
+  .inc { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .inc__head { display: grid; gap: 18px; }
+  .inc__head .eyebrow, .inc__head .lead { margin: 0; }
+  .inc__list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .inc__list li {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--r-m);
+    background: var(--white);
+    border: 1px solid var(--line);
+    font-family: var(--font-head); font-weight: 600; font-size: 0.98rem; letter-spacing: -0.01em; line-height: 1.3;
+  }
+  .inc__ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--blue-tint); color: var(--blue-deep); }
+  @media (max-width: 900px) { .inc { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .inc__list { grid-template-columns: 1fr; } }
+
+  .sp { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .sp__aside { display: grid; gap: 18px; position: sticky; top: calc(var(--header-h) + 32px); }
+  .sp__aside .eyebrow, .sp__aside p { margin: 0; }
+  .sp__list { padding: 8px 32px; border-radius: var(--r-l); background: var(--paper); border: 1px solid var(--line); }
+  .sp__list :global(.pl__row:last-child) { border-bottom: 0; }
+  @media (max-width: 900px) {
+    .sp { grid-template-columns: 1fr; }
+    .sp__aside { position: static; }
+    .sp__list { padding: 4px 20px; }
+  }
+
+  .works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 1100px) { .works { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .works { grid-template-columns: 1fr; } }
+
+  .sdocs.scroller { --gap: 24px; grid-auto-columns: calc((100% - 3 * 24px) / 4); }
+  .sdocs__bio { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--on-ink-muted); }
+  .sdocs--few { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .sdocs--few > div { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 28px; align-items: end; padding-bottom: 4px; }
+  .sdocs--few > div { align-items: center; }
+  .sdocs__info { display: grid; justify-items: start; gap: 18px; }
+  .sdocs--few .sdocs__bio { margin: 0; font-size: var(--fs-base); line-height: 1.65; }
+  .sdocs__focus { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sdocs__focus li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ink-line); font-size: var(--fs-sm); color: var(--on-ink); }
+  @media (max-width: 1100px) { .sdocs.scroller { grid-auto-columns: 40%; } .sdocs--few { grid-template-columns: minmax(0, 1fr); max-width: 720px; } }
+  @media (max-width: 760px) { .sdocs.scroller { grid-auto-columns: 72%; } }
+  @media (max-width: 560px) { .sdocs--few > div { grid-template-columns: minmax(0, 1fr); } .sdocs--few .sdocs__bio { font-size: var(--fs-sm); } .sdocs__info { gap: 14px; } }
+
+  .other__title { margin-bottom: 20px; }
+  .other { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .other a {
+    display: flex; align-items: center; gap: 12px; height: 100%;
+    padding: 16px 18px; border-radius: var(--r-m);
+    background: var(--paper); border: 1px solid var(--line);
+    font-family: var(--font-head); font-weight: 600; font-size: 0.9rem; line-height: 1.3;
+    transition: border-color var(--t-fast), background-color var(--t-fast);
+  }
+  .other a span:nth-child(2) { flex: 1; }
+  .other a:hover { border-color: var(--blue-deep); background: var(--white); }
+  .other a > :global(svg) { flex: none; color: var(--blue-deep); }
+  .other__ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: var(--blue-deep); }
+  .other__ic :global(svg) { width: 26px; height: 26px; }
+  @media (max-width: 1100px) { .other { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .other { grid-template-columns: 1fr; } }
+</style>

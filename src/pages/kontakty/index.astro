@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { site } from '../../data/site';
+import clinicPhoto from '../../assets/gallery/img_5048.webp';
+---
+<Base
+  title="Контакти — стоматологія Dental Line, Івано-Франківськ, вул. Івасюка, 78"
+  description="Dental Line: Івано-Франківськ, вулиця Івасюка, 78. Телефони (096) 005 02 05, (099) 009 02 01. Пн–Пт 9:00–20:00, Сб 9:00–15:00. Viber, Telegram, онлайн-запис."
+>
+  <PageHero
+    title="Контакти"
+    lead="Будемо раді бачити вас у нашій клініці. Зв’яжіться з нами зручним вам способом."
+    eyebrow="Як нас знайти"
+    crumbs={[{ label: 'Контакти' }]}
+    compact
+  />
+
+  <section class="section theme-light ct">
+    <div class="container ct__grid">
+      <div class="ct__cards">
+        <a class="ct__card ct__card--wide" href={site.map.link} target="_blank" rel="noopener">
+          <span class="ct__ic"><Icon name="pin" size={24} /></span>
+          <span class="ct__label">Адреса</span>
+          <span class="ct__value">{site.addressFull}</span>
+          <span class="link">Прокласти маршрут <Icon name="arrow-up-right" size={16} /></span>
+        </a>
+        <div class="ct__card">
+          <span class="ct__ic"><Icon name="phone" size={24} /></span>
+          <span class="ct__label">Телефони</span>
+          {site.phones.map((p) => <a class="ct__value ct__phone" href={p.href}>{p.display}</a>)}
+        </div>
+        <div class="ct__card">
+          <span class="ct__ic"><Icon name="clock" size={24} /></span>
+          <span class="ct__label">Графік роботи</span>
+          <ul class="ct__hours">
+            {site.hours.map((h) => <li><span>{h.days}</span><b>{h.time}</b></li>)}
+          </ul>
+          <span class="ct__status" data-open-status><i></i><span></span></span>
+        </div>
+        <div class="ct__card ct__card--wide">
+          <span class="ct__ic"><Icon name="telegram" size={24} /></span>
+          <span class="ct__label">Месенджери та соцмережі</span>
+          <div class="ct__soc">
+            <a class="btn btn--outline btn--sm" href={site.social.viber}><Icon name="viber" size={18} />Viber</a>
+            <a class="btn btn--outline btn--sm" href={site.social.telegram} target="_blank" rel="noopener"><Icon name="telegram" size={18} />Telegram</a>
+            <a class="btn btn--outline btn--sm" href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={18} />Instagram</a>
+            <a class="btn btn--outline btn--sm" href={site.social.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={18} />Facebook</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="ct__form">
+        <div class="ct__photo">
+          <Image src={clinicPhoto} alt="Пацієнтка та лікарі в клініці Dental Line" widths={[480, 720]} sizes="(max-width: 1000px) 100vw, 520px" />
+        </div>
+        <div class="ct__form-body">
+          <h2 class="h3">Онлайн-запис</h2>
+          <p class="muted">Залиште контакти — ми зв’яжемося з вами, щоб підібрати зручний час.</p>
+          <LeadForm id="contact" source="contacts" />
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="ct__map">
+        <iframe src={site.map.embed} title="Dental Line на карті: Івано-Франківськ, вулиця Івасюка, 78" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ct__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 32px; align-items: start; }
+  .ct__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ct__card { display: grid; align-content: start; justify-items: start; gap: 8px; padding: 28px; border-radius: var(--r-l); background: var(--white); border: 1px solid var(--line); transition: border-color var(--t-fast), box-shadow var(--t); }
+  a.ct__card:hover { border-color: var(--blue-deep); box-shadow: var(--shadow-s); }
+  .ct__card--wide { grid-column: 1 / -1; }
+  .ct__ic { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 8px; border-radius: 16px; background: var(--blue-tint); color: var(--blue-deep); }
+  .ct__label { font-family: var(--font-accent); font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-soft); }
+  .ct__value { font-family: var(--font-head); font-weight: 650; font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem); letter-spacing: -0.02em; line-height: 1.3; }
+  .ct__phone:hover { color: var(--blue-deep); }
+  .ct__hours { list-style: none; display: grid; gap: 4px; width: 100%; }
+  .ct__hours li { display: flex; justify-content: space-between; gap: 12px; }
+  .ct__hours b { font-family: var(--font-head); font-weight: 650; }
+  .ct__status { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
+  .ct__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+  .ct__status[data-state='open'] { color: #0a7a40; }
+  .ct__status[data-state='open'] i { background: var(--success); }
+  .ct__soc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .ct__form { border-radius: var(--r-xl); background: var(--white); border: 1px solid var(--line); overflow: hidden; }
+  .ct__photo { aspect-ratio: 16 / 9; overflow: hidden; }
+  .ct__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  .ct__form-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 28px; }
+  .ct__form-body p { margin: 0 0 10px; }
+  .ct__map { margin-top: 32px; height: clamp(320px, 40vw, 480px); border-radius: var(--r-xl); overflow: hidden; background: var(--paper-2); border: 1px solid var(--line); }
+  .ct__map iframe { width: 100%; height: 100%; border: 0; }
+  @media (max-width: 1000px) { .ct__grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .ct__cards { grid-template-columns: minmax(0, 1fr); } .ct__card, .ct__form-body { padding: 22px; } }
+</style>

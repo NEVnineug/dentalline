@@ -1,0 +1,137 @@
+---
+import Icon from './Icon.astro';
+import { services } from '../data/services';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  id: string;
+  dark?: boolean;
+  service?: string;
+  showService?: boolean;
+  showMessage?: boolean;
+  submitLabel?: string;
+  layout?: 'stack' | 'inline';
+  source?: string;
+}
+const {
+  id,
+  dark = false,
+  service,
+  showService = true,
+  showMessage = true,
+  submitLabel = 'Записатися на консультацію',
+  layout = 'stack',
+  source = 'site',
+} = Astro.props;
+---
+<form class:list={['lf', `lf--${layout}`, { 'form--dark': dark }]} data-lead-form data-source={source} novalidate>
+  <div class="lf__fields">
+    <div class="field">
+      <label class="field__label" for={`${id}-name`}>Ваше ім’я</label>
+      <input class="input" id={`${id}-name`} name="name" type="text" autocomplete="given-name" placeholder="Як до вас звертатися" required maxlength="60" />
+      <span class="field__error">Вкажіть, будь ласка, ім’я</span>
+    </div>
+    <div class="field">
+      <label class="field__label" for={`${id}-phone`}>Телефон</label>
+      <input class="input" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+38 (0__) ___ __ __" title="Наприклад: 067 123 45 67" required data-phone />
+      <span class="field__error">Перевірте номер телефону</span>
+    </div>
+    {showService && (
+      <div class="field">
+        <label class="field__label" for={`${id}-service`}>Що вас турбує?</label>
+        <select class="input" id={`${id}-service`} name="service" data-service-select>
+          <option value="">Потрібна консультація</option>
+          {services.map((s) => <option value={s.key} selected={service === s.key}>{s.nav}</option>)}
+        </select>
+      </div>
+    )}
+    {showMessage && (
+      <div class="field lf__msg">
+        <label class="field__label" for={`${id}-msg`}>Коментар <span class="lf__opt">— необов’язково</span></label>
+        <textarea class="input" id={`${id}-msg`} name="message" rows="3" maxlength="600" placeholder="Зручний час для дзвінка, побажання до лікаря…"></textarea>
+      </div>
+    )}
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="lf__hp" aria-hidden="true" />
+  </div>
+  <button class="btn btn--lg lf__submit" type="submit">
+    {submitLabel}
+    <Icon name="arrow" size={18} class="arrow" />
+  </button>
+  <p class="form-note">
+    Натискаючи кнопку, ви погоджуєтеся з <a href={url('/polityka-konfedenczijnosti/')}>політикою конфіденційності</a>.
+  </p>
+
+  <div class="lf__done" data-done hidden tabindex="-1">
+    <span class="lf__done-ic"><Icon name="check" size={28} /></span>
+    <p class="lf__done-title" data-done-title>Дякуємо! Заявку отримано</p>
+    <p class="lf__done-text">Ми зв’яжемося з вами найближчим часом, щоб підібрати зручний час візиту.</p>
+    <p class="lf__done-text lf__done-small">{site.hours.slice(0, 2).map((h) => `${h.days}: ${h.time}`).join(' · ')}</p>
+  </div>
+
+  <div class="lf__fallback" data-fallback hidden tabindex="-1">
+    <p class="lf__done-title">Залишився один крок</p>
+    <p class="lf__done-text">Текст заявки скопійовано. Надішліть його нам у зручний месенджер або зателефонуйте — ми одразу підберемо час.</p>
+    <div class="lf__fb-actions">
+      <a class="btn btn--sm" href={site.social.viber} data-fb-viber><Icon name="viber" size={18} />Viber</a>
+      <a class="btn btn--sm" href={site.social.telegram} target="_blank" rel="noopener"><Icon name="telegram" size={18} />Telegram</a>
+      <a class="btn btn--sm btn--outline" href={site.phones[0].href}><Icon name="phone" size={18} />{site.phones[0].display}</a>
+    </div>
+    <pre class="lf__fb-text" data-fb-text></pre>
+  </div>
+</form>
+
+<style>
+  .lf { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+  .lf__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+  .lf--inline .lf__fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lf--inline .lf__msg { display: none; }
+  .lf__opt { font-weight: 500; opacity: 0.7; }
+  .lf__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .lf__submit { width: 100%; }
+  @media (min-width: 900px) {
+    .lf--inline { grid-template-columns: 1fr auto; align-items: end; }
+    .lf--inline .lf__submit { width: auto; }
+    .lf--inline .form-note { grid-column: 1 / -1; }
+  }
+  @media (max-width: 899px) {
+    .lf--inline .lf__fields { grid-template-columns: 1fr 1fr; }
+    .lf--inline .lf__fields > .field:nth-child(3) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .lf--inline .lf__fields { grid-template-columns: 1fr; }
+  }
+
+  .lf__done,
+  .lf__fallback {
+    position: absolute;
+    inset: -4px;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    border-radius: var(--r-m);
+    background: var(--white);
+    animation: fade-up var(--t-slow) var(--ease);
+  }
+  .form--dark .lf__done,
+  .form--dark .lf__fallback { background: var(--ink-2); }
+  .lf__done[hidden], .lf__fallback[hidden] { display: none; }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } }
+  .lf__done-ic {
+    display: grid; place-items: center;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--success); color: #fff;
+    box-shadow: 0 0 0 8px rgba(47, 182, 124, 0.15);
+    margin-bottom: 6px;
+  }
+  .lf__done-title { margin: 0; font-family: var(--font-head); font-weight: 650; font-size: 1.35rem; letter-spacing: -0.02em; }
+  .lf__done-text { margin: 0; max-width: 420px; color: var(--text-muted); }
+  .form--dark .lf__done-text { color: var(--on-ink-muted); }
+  .lf__done-small { font-size: var(--fs-sm); }
+  .lf__fb-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+  .lf__fb-text { display: none; }
+</style>

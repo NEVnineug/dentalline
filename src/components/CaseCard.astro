@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets';
+import BeforeAfter from './BeforeAfter.astro';
+import Icon from './Icon.astro';
+import type { Case } from '../data/portfolio';
+import { caseCategories } from '../data/portfolio';
+import { doctorByName } from '../data/doctors';
+import { url } from '../lib/url';
+interface Props { c: Case; dark?: boolean; headingLevel?: 'h2' | 'h3' }
+const { c, dark = false, headingLevel: H = 'h3' } = Astro.props;
+const doc = doctorByName(c.doctor);
+const cat = caseCategories.find((x) => x.id === c.cats[0]);
+const href = url(`/portfolio/${c.slug}/`);
+---
+<article class:list={['cc', { 'cc--dark': dark }]} data-cats={c.cats.join(' ')}>
+  <div class="cc__media">
+    {c.compare && c.images.length >= 2 ? (
+      <BeforeAfter before={c.images[0]} after={c.images[1]} alt={c.title} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 410px" />
+    ) : (
+      <a href={href} class="cc__single" tabindex="-1" aria-hidden="true">
+        <Image src={c.images[0]} alt="" widths={[480, 720, 960]} sizes="(max-width: 760px) 92vw, (max-width: 1100px) 46vw, 410px" />
+        {c.images.length > 1 && <span class="cc__count">{c.images.length} фото</span>}
+      </a>
+    )}
+  </div>
+  <div class="cc__body">
+    {cat && <p class="cc__cat">{cat.label}</p>}
+    <H class="cc__title"><a href={href}>{c.title}</a></H>
+    <div class="cc__foot">
+      {doc ? (
+        <a class="cc__doc" href={url(`/likar/${doc.slug}/`)}>
+          <Image src={doc.photo} alt="" width={64} height={64} widths={[64, 128]} sizes="32px" />
+          <span>{doc.first} {doc.last}</span>
+        </a>
+      ) : <span class="cc__doc"><span>{c.doctor}</span></span>}
+      <a class="cc__more" href={href} aria-label={`Детальніше: ${c.title}`}><Icon name="arrow-up-right" size={20} /></a>
+    </div>
+  </div>
+</article>
+<style>
+  .cc {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--r-l);
+    background: var(--white);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition: box-shadow var(--t) var(--ease), transform var(--t) var(--ease), border-color var(--t);
+  }
+  .cc:hover { box-shadow: var(--shadow-m); }
+  .cc[hidden] { display: none; }
+  .cc--dark { background: var(--ink-2); border-color: var(--ink-line); color: var(--on-ink); }
+  .cc--dark:hover { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); border-color: var(--ink-line-strong); }
+  .cc__media { position: relative; border-radius: var(--r-l) var(--r-l) 0 0; overflow: hidden; }
+  .cc__single { display: block; aspect-ratio: 3 / 2; background: #0b0b0b; }
+  .cc__single :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+  .cc:hover .cc__single :global(img) { transform: scale(1.03); }
+  .cc__count {
+    position: absolute; right: 14px; bottom: 14px;
+    padding: 6px 12px; border-radius: var(--r-pill);
+    font-size: var(--fs-xs); font-weight: 700; color: #fff;
+    background: rgba(10, 10, 10, 0.6); backdrop-filter: blur(6px);
+  }
+  .cc__body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 20px 22px 20px; }
+  .cc__cat { margin: 0; font-family: var(--font-accent); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue-deep); }
+  .cc--dark .cc__cat { color: var(--blue); }
+  .cc__title { font-size: 1.08rem; line-height: 1.3; letter-spacing: -0.015em; font-weight: 650; }
+  .cc__title a { transition: color var(--t-fast); }
+  .cc__title a:hover { color: var(--blue-deep); }
+  .cc--dark .cc__title a:hover { color: var(--blue); }
+  .cc__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 12px; }
+  .cc__doc { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
+  .cc--dark .cc__doc { color: var(--on-ink-muted); }
+  .cc__doc :global(img) { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: top; background: #111; }
+  a.cc__doc:hover { color: var(--blue-deep); }
+  .cc--dark a.cc__doc:hover { color: var(--blue); }
+  .cc__more {
+    display: grid; place-items: center; flex: none;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid var(--line);
+    transition: background-color var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  }
+  .cc--dark .cc__more { border-color: var(--ink-line-strong); }
+  .cc__more:hover { background: var(--blue-deep); border-color: var(--blue-deep); color: #fff; }
+  .cc--dark .cc__more:hover { background: var(--blue); border-color: var(--blue); color: var(--ink); }
+</style>

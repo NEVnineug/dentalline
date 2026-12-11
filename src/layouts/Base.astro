@@ -1,0 +1,91 @@
+---
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource-variable/nunito/wght.css';
+import '@fontsource-variable/oswald/wght.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import BookingDialog from '../components/BookingDialog.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+import ogDefault from '../assets/clinic/hero-frame.webp';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: ImageMetadata;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+  /** Ключ послуги для попереднього вибору у формі запису */
+  service?: string;
+}
+
+const { title, description, image, jsonLd, noindex, service } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const og = await getImage({ src: image ?? ogDefault, width: 1200, format: 'jpg', quality: 80 });
+const ogUrl = new URL(og.src, Astro.site).href;
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Dentist',
+  '@id': new URL(url('/'), Astro.site).href + '#clinic',
+  name: site.legalName,
+  alternateName: site.name,
+  url: new URL(url('/'), Astro.site).href,
+  image: ogUrl,
+  telephone: site.phones.map((p) => p.e164),
+  foundingDate: String(site.founded),
+  priceRange: '₴₴',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address,
+    addressLocality: site.city,
+    addressCountry: 'UA',
+  },
+  openingHoursSpecification: site.openingHoursSpec.map((o) => ({ '@type': 'OpeningHoursSpecification', ...o })),
+  sameAs: [site.social.instagram, site.social.facebook, site.social.telegram],
+};
+const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#121212" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body data-endpoint={site.formEndpoint} data-service={service}>
+    <a class="skip-link" href="#main">Перейти до вмісту</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <BookingDialog />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

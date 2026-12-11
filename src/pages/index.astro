@@ -1,0 +1,734 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Stars from '../components/Stars.astro';
+import SectionHead from '../components/SectionHead.astro';
+import BeforeAfter from '../components/BeforeAfter.astro';
+import DoctorCard from '../components/DoctorCard.astro';
+import ReviewsSection from '../components/ReviewsSection.astro';
+import PriceList from '../components/PriceList.astro';
+import FaqSection from '../components/FaqSection.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { services } from '../data/services';
+import { prices, fmt } from '../data/prices';
+import { cases, caseCategories } from '../data/portfolio';
+import { doctors, doctorByName } from '../data/doctors';
+import { faqFor } from '../data/faq';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+import poster from '../assets/clinic/video-poster.jpg';
+import gMicro from '../assets/gallery/img_0410.webp';
+import gSmile from '../assets/gallery/img_5048.webp';
+import gWork from '../assets/gallery/4g7a5998.webp';
+import gXray from '../assets/gallery/img_7134.webp';
+import gMirror from '../assets/gallery/img_8521.webp';
+import gScreen from '../assets/gallery/img_0412.webp';
+import shieldIcon from '../icons/i1-3.svg?raw';
+import staffIcon from '../icons/i2-3.svg?raw';
+import clinicIcon from '../icons/dental_clinic.svg?raw';
+import equipIcon from '../icons/i4-3.svg?raw';
+
+const head = doctors[0];
+const posterImg = await getImage({ src: poster, width: 720, format: 'webp', quality: 70 });
+
+// Ціна «від» для кожного напрямку — з позиції прайсу, вказаної в services.ts
+const fromPrice = (label: string) => {
+  const p = prices.find((x) => x.name === label);
+  if (!p) return '';
+  return p.price.includes('–') ? 'від ' + p.price.split('–')[0].trim() + ' грн' : 'від ' + p.price;
+};
+
+const featuredSlugs = [
+  'totalna-reabilitacziya-posmishky',
+  'protezuvannya-verhnoyi-shhelepy-viniramy-emax',
+  'protezuvannya-frontalnoyi-grupy-zubiv-viniramy-emax-4-odynyczi',
+  'totalna-reabilitacziya-posmishky-pacziyentky',
+  'klinichne-vidbilyuvannya-systemoyu-beyond-ultra-2',
+  'implantacziya-ta-protezuvannya-koronkoyu-na-osnovi-dioksydu-czyrkoniyu',
+];
+const featured = featuredSlugs.map((s) => cases.find((c) => c.slug === s)!).filter(Boolean);
+
+const popularNames = [
+  'Профілактична гігієна',
+  'Лікування поверхневого карієсу',
+  'Первинне лікування кореневих каналів (з використанням мікроскопу)',
+  'Коронка керамічна цирконієва',
+  'Вінір Emax-360',
+  'Імплантація Osstem',
+  'Металева брекет-система на резинках',
+  'Відбілювання Beyond Soft 25-36%',
+];
+const popular = popularNames.map((n) => prices.find((p) => p.name === n)!).filter(Boolean);
+
+const reasons = [
+  { icon: shieldIcon, title: 'Абсолютна гарантія', text: 'Ми впевнені в своїй кваліфікації і надаємо гарантію на всі стоматологічні послуги. Термін гарантії залежить від процедури.' },
+  { icon: staffIcon, title: 'Приємний персонал', text: 'Ми завжди на зв’язку для консультацій з будь-яких питань щодо лікування — навіть після завершення процедур.' },
+  { icon: clinicIcon, title: 'Затишок та комфорт', text: 'Переступивши поріг клініки, ви все зрозумієте. Ми створюємо приємну атмосферу для кожного пацієнта.' },
+  { icon: equipIcon, title: 'Сучасне обладнання', text: 'Якість лікування залежить від кваліфікації та обладнання. Ми використовуємо новітні технології для професійного результату.' },
+];
+
+const stats = [
+  { n: String(site.founded), l: 'рік заснування клініки' },
+  { n: String(doctors.length), l: 'лікарів різних спеціалізацій' },
+  { n: String(site.rating.count), l: 'відгуків пацієнтів у Google' },
+  { n: String(services.length), l: 'напрямів лікування' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: new URL(url('/'), Astro.site).href,
+  inLanguage: 'uk',
+};
+---
+<Base
+  title="Dental Line — стоматологія в Івано-Франківську | Безкоштовна консультація"
+  description="Стоматологічна клініка Dental Line в Івано-Франківську: імплантація, керамічні коронки та вініри, лікування каналів під мікроскопом, брекети, гігієна. Гарантія на всі послуги. Консультація — безкоштовно."
+  jsonLd={jsonLd}
+>
+  <!-- ============ HERO ============ -->
+  <section class="hero theme-dark" aria-labelledby="hero-title">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <svg class="hero__swoosh" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-60 760 C 260 860, 560 620, 860 560 S 1280 380, 1520 160" fill="none" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+    <div class="container hero__grid">
+      <div class="hero__text">
+        <p class="hero__status" data-open-status>
+          <i aria-hidden="true"></i><span>{site.hours[0].days}: {site.hours[0].time}, {site.hours[1].days.toLowerCase()}: {site.hours[1].time}</span>
+        </p>
+        <h1 class="display" id="hero-title">
+          Професійна стоматологія <span class="hero__accent">в&nbsp;Івано-Франківську</span>
+        </h1>
+        <p class="lead hero__lead">
+          Гарантія та комфорт для вашої усмішки. Імплантація, керамічні реставрації, лікування каналів під мікроскопом, ортодонтія та гігієна — в одній клініці.
+        </p>
+        <div class="hero__cta">
+          <button class="btn btn--lg" type="button" data-book>
+            Записатися на безкоштовну консультацію
+            <Icon name="arrow" size={18} class="arrow" />
+          </button>
+          <a class="hero__call" href={site.phones[0].href}>
+            <span class="hero__call-ic"><Icon name="phone" size={20} /></span>
+            <span><small>або зателефонуйте</small>{site.phones[0].display}</span>
+          </a>
+        </div>
+        <ul class="hero__trust">
+          <li>
+            <Icon name="google" size={22} />
+            <span><b>{site.rating.label}</b> <Stars size={13} /><br /><small>{site.rating.count} відгуків у Google</small></span>
+          </li>
+          <li>
+            <span class="hero__trust-ic"><Icon name="shield" size={20} /></span>
+            <span><b>Гарантія</b><br /><small>на всі послуги</small></span>
+          </li>
+          <li>
+            <span class="hero__trust-ic"><Icon name="sparkle" size={20} /></span>
+            <span><b>З {site.founded} року</b><br /><small>в Івано-Франківську</small></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero__media">
+        <div class="hero__frame" aria-hidden="true"></div>
+        <div class="hero__video arch">
+          <video
+            src={url('/media/clinic.mp4')}
+            poster={posterImg.src}
+            muted
+            loop
+            playsinline
+            autoplay
+            preload="metadata"
+            data-autoplay
+            aria-label="Відео з клініки Dental Line: лікарі під час роботи"
+          ></video>
+        </div>
+        <a class="hero__doc" href={url(`/likar/${head.slug}/`)}>
+          <Image src={head.photo} alt="" width={112} height={112} widths={[112, 224]} sizes="56px" />
+          <span>
+            <small>Головний лікар</small>
+            <b>{head.first} {head.last}</b>
+            <small>{head.experience} років досвіду</small>
+          </span>
+        </a>
+        <div class="hero__chip">
+          <Icon name="check" size={16} />
+          Лікування під мікроскопом
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ USP STRIP ============ -->
+  <section class="usp theme-dark-2" aria-label="Наші переваги">
+    <div class="container">
+      <ul class="usp__list">
+        <li><Icon name="gift" size={22} /><span><b>Консультація — безкоштовно</b>огляд і план лікування</span></li>
+        <li><Icon name="sparkle" size={22} /><span><b>Імплантація зі знижкою −15%</b>Osstem, Neodent, MegaGen, Straumann</span></li>
+        <li><Icon name="search" size={22} /><span><b>Мікроскоп і 3Shape</b>точна діагностика й лікування</span></li>
+        <li><Icon name="shield" size={22} /><span><b>Гарантія на все</b>термін залежить від процедури</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="section theme-light" id="services" aria-labelledby="services-title">
+    <div class="container">
+      <SectionHead
+        align="split"
+        id="services-title"
+        eyebrow="Послуги"
+        title="Повний спектр стоматології — в одній клініці"
+        lead="Завдяки закритому циклу роботи ми надаємо швидку та якісну допомогу без залучення сторонніх засобів, методик і технологій."
+      >
+        <a class="link" href={url('/price/')}>Усі ціни <Icon name="arrow" size={16} /></a>
+      </SectionHead>
+
+      <ol class="svc">
+        {services.map((s, i) => (
+          <li class="svc__item" data-reveal style={`--d:${i % 3}`}>
+            <a class="svc__link" href={url('/' + s.slug + '/')}>
+              <span class="svc__num num">0{i + 1}</span>
+              <span class="svc__icon" set:html={s.icon} />
+              <span class="svc__text">
+                <span class="svc__title">{s.nav}</span>
+                <span class="svc__desc">{s.short}</span>
+              </span>
+              <span class="svc__price">
+                <small>{s.fromLabel.replace(' (з використанням мікроскопу)', ' під мікроскопом')}</small>
+                <b class="num">{fromPrice(s.fromLabel)}</b>
+              </span>
+              <span class="svc__arrow" aria-hidden="true"><Icon name="arrow-up-right" size={22} /></span>
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <div class="svc-help" data-reveal>
+        <div>
+          <p class="svc-help__title">Не знаєте, яке лікування вам потрібне?</p>
+          <p class="svc-help__text">Почніть з безкоштовної консультації — лікар огляне та пояснить варіанти.</p>
+        </div>
+        <button class="btn btn--deep" type="button" data-book>Записатися на консультацію <Icon name="arrow" size={18} class="arrow" /></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="section theme-dark res" id="works" aria-labelledby="works-title">
+    <div class="container">
+      <SectionHead
+        align="split"
+        id="works-title"
+        eyebrow="Результати"
+        title="Реальні роботи наших лікарів"
+        lead="Потягніть повзунок, щоб порівняти «до» і «після». Усі фото — з практики клініки Dental Line."
+      >
+        <a class="btn btn--ghost" href={url('/portf/')}>Усі роботи ({cases.length}) <Icon name="arrow" size={18} class="arrow" /></a>
+      </SectionHead>
+
+      <div class="res__wrap" data-tabs>
+        <div class="res__tabs" role="tablist" aria-label="Оберіть роботу">
+          {featured.map((c, i) => {
+            const d = doctorByName(c.doctor);
+            const cat = caseCategories.find((x) => x.id === c.cats[0]);
+            return (
+              <button class="res__tab" role="tab" type="button" id={`res-tab-${i}`} aria-controls={`res-panel-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                <span class="res__tab-cat">{cat?.label}</span>
+                <span class="res__tab-title">{c.title}</span>
+                {d && <span class="res__tab-doc">Лікар: {d.first} {d.last}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <div class="res__panels">
+          {featured.map((c, i) => (
+            <div class="res__panel" role="tabpanel" id={`res-panel-${i}`} aria-labelledby={`res-tab-${i}`} hidden={i !== 0}>
+              <div class="res__compare">
+                <BeforeAfter before={c.images[0]} after={c.images[1]} alt={c.title} sizes="(max-width: 1000px) 100vw, 760px" hint={i === 0} />
+              </div>
+              <div class="res__panel-foot">
+                <p class="res__panel-text">{c.text[0] ?? c.title}</p>
+                <div class="row">
+                  <a class="link" href={url(`/portfolio/${c.slug}/`)}>Деталі роботи <Icon name="arrow" size={16} /></a>
+                  <button class="btn btn--sm" type="button" data-book={c.cats[0]} data-book-msg={`Цікавить: ${c.title}`}>Хочу такий результат</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section theme-white about" id="about" aria-labelledby="about-title">
+    <div class="container about__grid">
+      <div class="about__media" data-reveal>
+        <div class="about__main arch">
+          <Image src={gMicro} alt="Лікар Dental Line працює з мікроскопом" widths={[400, 600, 800]} sizes="(max-width: 900px) 80vw, 480px" />
+        </div>
+        <div class="about__small">
+          <Image src={gSmile} alt="Пацієнтка в кріслі клініки Dental Line" widths={[240, 360, 480]} sizes="200px" />
+        </div>
+        <div class="about__badge">
+          <span class="num">{site.founded}</span>
+          <small>рік заснування</small>
+        </div>
+      </div>
+      <div class="about__text" data-reveal style="--d:1">
+        <p class="eyebrow">Про клініку</p>
+        <h2 class="h2" id="about-title">Сюди приходять не як у клініку, а&nbsp;як до друзів</h2>
+        <p class="lead">
+          У стоматології «Dental Line» є все для вашого комфорту. Тут немає відчуття «лікарні» — є затишний інтер’єр, сучасне обладнання та приємний персонал.
+        </p>
+        <p class="muted">
+          Клініка заснована у {site.founded} році. Ми постійно вдосконалюємось: лікарі безперервно відвідують курси підвищення кваліфікації, все лікування проводиться згідно новітніх протоколів та з використанням матеріалів тільки найвищої якості.
+        </p>
+        <dl class="stats">
+          {stats.map((s) => (
+            <div class="stats__item">
+              <dt class="sr-only">{s.l}</dt>
+              <dd><span class="num stats__n">{s.n}</span><span class="stats__l">{s.l}</span></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <div class="container">
+      <ul class="why">
+        {reasons.map((r, i) => (
+          <li class="why__item" data-reveal style={`--d:${i}`}>
+            <span class="why__icon" set:html={r.icon} />
+            <h3 class="h3">{r.title}</h3>
+            <p>{r.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ DOCTORS ============ -->
+  <section class="section theme-dark docs" id="doctors" aria-labelledby="doctors-title">
+    <div class="container">
+      <SectionHead
+        align="split"
+        id="doctors-title"
+        eyebrow="Команда"
+        title="Лікарі, які постійно навчаються"
+        lead="Фахівці своїх напрямків з досвідом до 8 років. Лікарі безперервно підвищують кваліфікацію на курсах у провідних спеціалістів."
+      >
+        <a class="btn btn--ghost" href={url('/likari/')}>Усі лікарі <Icon name="arrow" size={18} class="arrow" /></a>
+      </SectionHead>
+      <div class="docs__track scroller">
+        {doctors.map((d, i) => (
+          <div data-reveal style={`--d:${i}`}><DoctorCard d={d} /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLINIC / QUOTE ============ -->
+  <section class="section theme-dark-2 clinic" aria-labelledby="clinic-title">
+    <div class="container clinic__grid">
+      <figure class="clinic__quote" data-reveal>
+        <p class="eyebrow">Ваш комфорт — наша турбота</p>
+        <blockquote>
+          <p id="clinic-title">«Ми зробили все для того, щоб пацієнти могли розслабитись та відчувати себе комфортно. Запрошуємо на консультацію — і ви переконаєтесь самі».</p>
+        </blockquote>
+        <figcaption>
+          <Image src={head.photo} alt="" width={112} height={112} widths={[112, 224]} sizes="56px" />
+          <span><b>{head.first} {head.last}</b><small>Головний лікар клініки</small></span>
+        </figcaption>
+      </figure>
+      <div class="clinic__mosaic">
+        <div class="clinic__ph clinic__ph--a" data-reveal><Image src={gXray} alt="Лікар пояснює пацієнтці рентгенівський знімок" widths={[300, 500, 700]} sizes="(max-width: 900px) 50vw, 300px" /></div>
+        <div class="clinic__ph clinic__ph--b" data-reveal style="--d:1"><Image src={gWork} alt="Лікування пацієнта в Dental Line" widths={[300, 500, 700]} sizes="(max-width: 900px) 50vw, 300px" /></div>
+        <div class="clinic__ph clinic__ph--c" data-reveal style="--d:2"><Image src={gMirror} alt="Пацієнтка оцінює результат у дзеркалі" widths={[300, 500, 700]} sizes="(max-width: 900px) 50vw, 300px" /></div>
+        <div class="clinic__ph clinic__ph--d" data-reveal style="--d:3"><Image src={gScreen} alt="Лікар з пацієнткою переглядають знімки на моніторі" widths={[300, 500, 700]} sizes="(max-width: 900px) 50vw, 300px" /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS ============ -->
+  <ReviewsSection />
+
+  <!-- ============ PRICES ============ -->
+  <section class="section theme-light prices" aria-labelledby="prices-title">
+    <div class="container prices__grid">
+      <div class="prices__aside" data-reveal>
+        <p class="eyebrow">Ціни</p>
+        <h2 class="h2" id="prices-title">Відкриті ціни на всі послуги</h2>
+        <p class="lead">Популярні послуги клініки. Повний прайс — {prices.length + 1} позицій з пошуком і фільтром за напрямами.</p>
+        <div class="prices__free">
+          <span class="prices__free-ic"><Icon name="gift" size={26} /></span>
+          <div>
+            <p class="prices__free-t">Консультація — безкоштовно</p>
+            <p class="prices__free-s">Огляд лікаря та відповіді на ваші запитання</p>
+          </div>
+        </div>
+        <div class="row">
+          <a class="btn btn--deep" href={url('/price/')}>Повний прайс <Icon name="arrow" size={18} class="arrow" /></a>
+          <button class="btn btn--outline" type="button" data-book>Записатися</button>
+        </div>
+      </div>
+      <div class="prices__list" data-reveal style="--d:1">
+        <PriceList items={popular} />
+      </div>
+    </div>
+  </section>
+
+  <FaqSection items={faqFor(undefined, 6)} theme="theme-white" />
+
+  <CtaSection />
+</Base>
+
+<style>
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    padding: calc(var(--header-h) + clamp(24px, 4vw, 56px)) 0 clamp(56px, 6vw, 88px);
+    overflow: hidden;
+    min-height: min(100svh, 940px);
+    display: flex;
+    align-items: center;
+  }
+  .hero__glow {
+    position: absolute;
+    top: -20%;
+    right: -12%;
+    width: 64vw;
+    height: 120%;
+    background: radial-gradient(closest-side, rgba(54, 188, 255, 0.16), rgba(54, 188, 255, 0) 70%);
+    pointer-events: none;
+  }
+  .hero__swoosh { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(54, 188, 255, 0.35); pointer-events: none; }
+  .hero__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(40px, 5vw, 80px);
+    align-items: center;
+  }
+  .hero__text { display: grid; gap: 26px; justify-items: start; }
+  .hero__status {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin: 0; padding: 8px 16px 8px 12px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--ink-line);
+    font-size: var(--fs-sm); font-weight: 600; color: var(--on-ink-muted);
+  }
+  .hero__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--on-ink-soft); }
+  .hero__status[data-state='open'] { color: var(--on-ink); }
+  .hero__status[data-state='open'] i { background: var(--success); box-shadow: 0 0 0 4px rgba(47, 182, 124, 0.22); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgba(47, 182, 124, 0); } }
+  .hero h1 { font-size: clamp(2.15rem, 0.95rem + 3.15vw, 3.9rem); max-width: 12.5em; }
+  .hero__accent { color: var(--blue); }
+  @media (min-width: 561px) { .hero__accent { white-space: nowrap; } }
+  .hero__lead { margin: 0; max-width: 560px; }
+  .hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 4px; }
+  .hero__call { display: inline-flex; align-items: center; gap: 12px; }
+  .hero__call-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--ink-line-strong); color: var(--blue); transition: background-color var(--t-fast), border-color var(--t-fast); }
+  .hero__call:hover .hero__call-ic { background: rgba(54, 188, 255, 0.1); border-color: var(--blue); }
+  .hero__call span:last-child { display: grid; font-family: var(--font-head); font-weight: 650; font-size: 1.1rem; line-height: 1.25; }
+  .hero__call small { font-family: var(--font-body); font-weight: 500; font-size: var(--fs-xs); color: var(--on-ink-muted); }
+  .hero__trust {
+    list-style: none;
+    display: flex; flex-wrap: wrap; gap: 14px 32px;
+    margin-top: 18px; padding-top: 26px;
+    border-top: 1px solid var(--ink-line);
+    width: 100%;
+  }
+  .hero__trust li { display: flex; align-items: center; gap: 12px; font-size: var(--fs-sm); line-height: 1.35; }
+  .hero__trust b { font-family: var(--font-head); font-weight: 650; }
+  .hero__trust small { color: var(--on-ink-muted); font-size: var(--fs-xs); }
+  .hero__trust :global(.stars) { vertical-align: -1px; margin-left: 4px; }
+  .hero__trust-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(54, 188, 255, 0.1); color: var(--blue); }
+
+  .hero__media { position: relative; justify-self: end; width: min(100%, 500px); }
+  .hero__frame {
+    position: absolute;
+    inset: -22px 22px 22px -22px;
+    border: 1.5px solid var(--blue);
+    border-radius: var(--r-arch);
+    opacity: 0.55;
+  }
+  .hero__video { position: relative; aspect-ratio: 4 / 5; background: #1a1a1a; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5); }
+  .hero__video video { width: 100%; height: 100%; object-fit: cover; }
+  .hero__doc {
+    position: absolute; left: -48px; bottom: 44px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 22px 12px 12px;
+    border-radius: var(--r-pill);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--text);
+    box-shadow: var(--shadow-l);
+    transition: transform var(--t) var(--ease);
+  }
+  .hero__doc:hover { transform: translateY(-3px); }
+  .hero__doc :global(img) { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: top; background: #111; }
+  .hero__doc span { display: grid; line-height: 1.3; }
+  .hero__doc b { font-family: var(--font-head); font-weight: 700; font-size: 1rem; }
+  .hero__doc small { font-size: var(--fs-xs); color: var(--text-soft); }
+  .hero__chip {
+    position: absolute; right: -18px; top: 18%;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--r-pill);
+    background: var(--blue);
+    color: var(--ink);
+    font-family: var(--font-head); font-weight: 650; font-size: 0.85rem;
+    box-shadow: var(--shadow-blue);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__text > * { animation: rise 0.9s var(--ease) both; }
+    .hero__text > :nth-child(2) { animation-delay: 0.06s; }
+    .hero__text > :nth-child(3) { animation-delay: 0.14s; }
+    .hero__text > :nth-child(4) { animation-delay: 0.22s; }
+    .hero__text > :nth-child(5) { animation-delay: 0.3s; }
+    .hero__media { animation: rise 1.1s 0.1s var(--ease) both; }
+    .hero__doc { animation: rise 0.9s 0.55s var(--ease) both; }
+    .hero__chip { animation: rise 0.9s 0.7s var(--ease) both; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+
+  @media (max-width: 1000px) {
+    .hero { min-height: 0; }
+    .hero__grid { grid-template-columns: 1fr; }
+    .hero__media { justify-self: center; width: min(100%, 440px); margin-top: 12px; }
+  }
+  @media (max-width: 560px) {
+    .hero__cta .btn { width: 100%; white-space: normal; }
+    .hero__doc { left: -8px; bottom: 24px; }
+    .hero__chip { right: -6px; }
+    .hero__frame { inset: -14px 14px 14px -14px; }
+    .hero__trust { gap: 16px 24px; }
+  }
+
+  /* ---------- USP ---------- */
+  .usp { border-block: 1px solid var(--ink-line); }
+  .usp__list { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); }
+  .usp__list li {
+    display: flex; align-items: center; gap: 14px;
+    padding: 26px 24px;
+    font-size: var(--fs-sm); color: var(--on-ink-muted); line-height: 1.4;
+  }
+  .usp__list li + li { border-left: 1px solid var(--ink-line); }
+  .usp__list li:first-child { padding-left: 0; }
+  .usp__list :global(svg) { flex: none; color: var(--blue); }
+  .usp__list b { display: block; font-family: var(--font-head); font-weight: 650; color: var(--on-ink); font-size: 0.95rem; margin-bottom: 2px; }
+  @media (max-width: 1100px) {
+    .usp__list { grid-template-columns: 1fr 1fr; }
+    .usp__list li:nth-child(3) { border-left: 0; padding-left: 0; }
+    .usp__list li:nth-child(n + 3) { border-top: 1px solid var(--ink-line); }
+  }
+  @media (max-width: 560px) {
+    .usp__list { grid-template-columns: 1fr; }
+    .usp__list li { padding: 18px 0; border-left: 0 !important; }
+    .usp__list li + li { border-top: 1px solid var(--ink-line); }
+  }
+
+  /* ---------- SERVICES ---------- */
+  .svc { list-style: none; border-top: 1px solid var(--line-strong); }
+  .svc__item { border-bottom: 1px solid var(--line-strong); }
+  .svc__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 64px minmax(0, 1fr) 220px 56px;
+    align-items: center;
+    gap: 24px;
+    padding: 28px 20px;
+    margin-inline: -20px;
+    border-radius: var(--r-l);
+    transition: background-color var(--t) var(--ease);
+  }
+  .svc__link:hover { background: var(--white); }
+  .svc__num { font-size: 0.95rem; color: var(--text-soft); }
+  .svc__icon {
+    display: grid; place-items: center;
+    width: 64px; height: 64px; border-radius: 20px;
+    background: var(--white); color: var(--blue-deep);
+    border: 1px solid var(--line);
+    transition: background-color var(--t) var(--ease), color var(--t) var(--ease), border-color var(--t);
+  }
+  .svc__icon :global(svg) { width: 32px; height: 32px; }
+  .svc__link:hover .svc__icon { background: var(--blue-deep); border-color: var(--blue-deep); color: #fff; }
+  .svc__text { display: grid; gap: 6px; }
+  .svc__title { font-family: var(--font-head); font-weight: 650; font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem); letter-spacing: -0.025em; line-height: 1.2; }
+  .svc__desc { color: var(--text-muted); font-size: var(--fs-sm); max-width: 560px; }
+  .svc__price { display: grid; gap: 2px; text-align: right; }
+  .svc__price small { font-size: var(--fs-xs); color: var(--text-soft); line-height: 1.35; }
+  .svc__price b { font-size: 1.3rem; font-weight: 500; color: var(--text); }
+  .svc__arrow {
+    display: grid; place-items: center;
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    transition: background-color var(--t) var(--ease), color var(--t), border-color var(--t), transform var(--t) var(--ease);
+  }
+  .svc__link:hover .svc__arrow { background: var(--blue); border-color: var(--blue); color: var(--ink); transform: rotate(45deg); }
+  @media (max-width: 1000px) {
+    .svc__link { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px 18px; padding: 22px 12px; margin-inline: -12px; }
+    .svc__num { display: none; }
+    .svc__icon { grid-row: span 2; width: 56px; height: 56px; border-radius: 16px; align-self: start; }
+    .svc__text { grid-column: 2; }
+    .svc__price { grid-column: 2; grid-row: 2; text-align: left; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .svc__price b { font-size: 1.1rem; }
+    .svc__arrow { grid-column: 3; grid-row: 1 / span 2; width: 44px; height: 44px; }
+  }
+  @media (max-width: 560px) {
+    .svc__desc { display: none; }
+    .svc__icon { width: 48px; height: 48px; }
+    .svc__icon :global(svg) { width: 26px; height: 26px; }
+    .svc__link { grid-template-columns: 48px minmax(0, 1fr) auto; }
+    .svc__price small { display: none; }
+  }
+
+  .svc-help {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px;
+    margin-top: 40px; padding: 28px 32px;
+    border-radius: var(--r-l);
+    background: var(--blue-tint);
+    border: 1px solid #cde9f8;
+  }
+  .svc-help__title { margin: 0 0 4px; font-family: var(--font-head); font-weight: 650; font-size: 1.2rem; letter-spacing: -0.015em; }
+  .svc-help__text { margin: 0; color: var(--text-muted); }
+
+  /* ---------- RESULTS ---------- */
+  .res__wrap { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .res__tabs { display: grid; gap: 4px; }
+  .res__tab {
+    position: relative;
+    display: grid; gap: 4px;
+    padding: 18px 20px 18px 24px;
+    border-radius: var(--r-m);
+    text-align: left;
+    color: var(--on-ink-muted);
+    transition: background-color var(--t-fast), color var(--t-fast);
+  }
+  .res__tab::before {
+    content: ''; position: absolute; left: 0; top: 18px; bottom: 18px; width: 2px; border-radius: 2px;
+    background: var(--ink-line-strong);
+    transition: background-color var(--t-fast);
+  }
+  .res__tab:hover { background: rgba(255, 255, 255, 0.04); color: var(--on-ink); }
+  .res__tab[aria-selected='true'] { background: var(--ink-2); color: var(--on-ink); }
+  .res__tab[aria-selected='true']::before { background: var(--blue); }
+  .res__tab-cat { font-family: var(--font-accent); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); opacity: 0.85; }
+  .res__tab-title { font-family: var(--font-head); font-weight: 650; font-size: 1rem; line-height: 1.3; letter-spacing: -0.01em; }
+  .res__tab-doc { font-size: var(--fs-xs); color: var(--on-ink-soft); }
+  .res__compare { border-radius: var(--r-xl); overflow: hidden; }
+  .res__panel-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin-top: 22px; }
+  .res__panel-text { margin: 0; max-width: 460px; color: var(--on-ink-muted); font-size: var(--fs-sm); }
+  @media (max-width: 1000px) {
+    .res__wrap { grid-template-columns: 1fr; }
+    .res__tabs { grid-auto-flow: column; grid-auto-columns: minmax(240px, 72%); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+    .res__tabs::-webkit-scrollbar { display: none; }
+    .res__tab { scroll-snap-align: start; background: rgba(255, 255, 255, 0.03); }
+  }
+
+  /* ---------- ABOUT ---------- */
+  .about__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(48px, 7vw, 110px); align-items: center; }
+  .about__media { position: relative; padding: 0 0 60px 0; max-width: 520px; }
+  .about__main { aspect-ratio: 4 / 5; width: 86%; background: var(--paper-2); }
+  .about__main :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .about__small {
+    position: absolute; right: 0; bottom: 0;
+    width: 42%; aspect-ratio: 1;
+    border-radius: 50%; overflow: hidden;
+    border: 8px solid var(--white);
+    box-shadow: var(--shadow-m);
+  }
+  .about__small :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .about__badge {
+    position: absolute; left: -20px; top: 32px;
+    display: grid; gap: 0;
+    padding: 18px 22px; border-radius: var(--r-m);
+    background: var(--ink); color: #fff;
+    box-shadow: var(--shadow-l);
+  }
+  .about__badge .num { font-size: 2.2rem; line-height: 1; color: var(--blue); }
+  .about__badge small { font-size: var(--fs-xs); color: var(--on-ink-muted); }
+  .about__text { display: grid; gap: 22px; }
+  .about__text .eyebrow, .about__text .lead { margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 12px 0 0; border-top: 1px solid var(--line); }
+  .stats__item { padding: 22px 16px 0 0; }
+  .stats__item + .stats__item { padding-left: 16px; border-left: 1px solid var(--line); }
+  .stats dd { margin: 0; display: grid; gap: 6px; }
+  .stats__n { font-size: clamp(2rem, 1.4rem + 1.6vw, 2.8rem); line-height: 1; color: var(--blue-deep); }
+  .stats__l { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.4; }
+  @media (max-width: 900px) {
+    .about__grid { grid-template-columns: 1fr; }
+    .about__media { margin-inline: auto; width: 100%; }
+    .about__badge { left: 0; }
+  }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats__item:nth-child(3) { border-left: 0; padding-left: 0; }
+    .stats__item { padding-bottom: 18px; }
+  }
+
+  .why { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: clamp(64px, 8vw, 110px); }
+  .why__item {
+    display: grid; align-content: start; gap: 14px;
+    padding: 28px 26px 30px;
+    border-radius: var(--r-l);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    transition: background-color var(--t), border-color var(--t), transform var(--t) var(--ease);
+  }
+  .why__item:hover { background: var(--white); border-color: var(--line-strong); transform: translateY(-4px); }
+  .why__icon { display: block; width: 56px; height: 56px; color: var(--blue-deep); margin-bottom: 6px; }
+  .why__icon :global(svg) { width: 100%; height: 100%; }
+  .why__item p { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+  @media (max-width: 1100px) { .why { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .why { grid-template-columns: 1fr; } }
+
+  /* ---------- DOCTORS ---------- */
+  .docs__track { --gap: 20px; grid-auto-columns: calc((100% - 4 * 20px) / 5); }
+  @media (max-width: 1100px) { .docs__track { grid-auto-columns: 34%; } }
+  @media (max-width: 760px) { .docs__track { grid-auto-columns: 68%; } }
+
+  /* ---------- CLINIC ---------- */
+  .clinic__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 6vw, 96px); align-items: center; }
+  .clinic__quote { margin: 0; display: grid; gap: 28px; }
+  .clinic__quote .eyebrow { margin: 0; }
+  .clinic__quote blockquote { margin: 0; }
+  .clinic__quote blockquote p { margin: 0; font-family: var(--font-head); font-weight: 550; font-size: clamp(1.4rem, 1rem + 1.4vw, 2.1rem); line-height: 1.32; letter-spacing: -0.02em; color: var(--on-ink); }
+  .clinic__quote figcaption { display: flex; align-items: center; gap: 14px; }
+  .clinic__quote figcaption :global(img) { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: top; background: #000; }
+  .clinic__quote figcaption span { display: grid; line-height: 1.35; }
+  .clinic__quote figcaption b { font-family: var(--font-head); font-weight: 650; }
+  .clinic__quote figcaption small { color: var(--on-ink-muted); font-size: var(--fs-sm); }
+  .clinic__mosaic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 16px; }
+  .clinic__ph { overflow: hidden; border-radius: var(--r-l); background: var(--ink-2); }
+  .clinic__ph :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+  .clinic__ph:hover :global(img) { transform: scale(1.04); }
+  .clinic__ph--a { aspect-ratio: 3 / 4; border-radius: 200px 200px var(--r-l) var(--r-l); }
+  .clinic__ph--b { aspect-ratio: 3 / 4; margin-top: 64px; }
+  .clinic__ph--c { aspect-ratio: 3 / 4; margin-top: -64px; }
+  .clinic__ph--d { aspect-ratio: 3 / 4; border-radius: var(--r-l) var(--r-l) 200px 200px; }
+  @media (max-width: 900px) {
+    .clinic__grid { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- PRICES ---------- */
+  .prices__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+  .prices__aside { display: grid; gap: 22px; position: sticky; top: calc(var(--header-h) + 32px); }
+  .prices__aside .eyebrow, .prices__aside .lead { margin: 0; }
+  .prices__free { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--line); }
+  .prices__free-ic { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 14px; background: #dff5e9; color: #0a7a40; }
+  .prices__free-t { margin: 0; font-family: var(--font-head); font-weight: 700; }
+  .prices__free-s { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+  .prices__list { padding: 8px 32px; border-radius: var(--r-l); background: var(--white); border: 1px solid var(--line); }
+  .prices__list :global(.pl__row:last-child) { border-bottom: 0; }
+  @media (max-width: 900px) {
+    .prices__grid { grid-template-columns: 1fr; }
+    .prices__aside { position: static; }
+    .prices__list { padding: 4px 20px; }
+  }
+</style>

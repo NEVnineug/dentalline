@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<div class="mbar" data-mbar>
+  <a class="mbar__btn" href={site.phones[0].href} aria-label={'Зателефонувати ' + site.phones[0].display}>
+    <Icon name="phone" size={22} />
+    <span>Дзвінок</span>
+  </a>
+  <a class="mbar__btn" href={site.social.viber} aria-label="Написати у Viber">
+    <Icon name="viber" size={22} />
+    <span>Viber</span>
+  </a>
+  <button class="btn mbar__cta" type="button" data-book>
+    <Icon name="calendar" size={20} />
+    Записатися
+  </button>
+</div>
+
+<style>
+  .mbar { display: none; }
+  @media (max-width: 760px) {
+    :global(body) { --mbar-h: 72px; }
+    .mbar {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 90;
+      display: grid;
+      grid-template-columns: 64px 64px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: rgba(18, 18, 18, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--ink-line);
+      transform: translateY(110%);
+      transition: transform var(--t) var(--ease);
+    }
+    :global(.is-scrolled) .mbar { transform: none; }
+    :global(.menu-open) .mbar { transform: translateY(110%); }
+    .mbar__btn {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      padding: 6px 0;
+      border-radius: var(--r-s);
+      color: var(--on-ink);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .mbar__btn :global(svg) { color: var(--blue); }
+    .mbar__btn:active { background: rgba(255, 255, 255, 0.06); }
+    .mbar__cta { min-height: 52px; }
+  }
+</style>

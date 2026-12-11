@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Doctor } from '../data/doctors';
+import { yearsWord } from '../data/doctors';
+import { url } from '../lib/url';
+interface Props { d: Doctor; sizes?: string; headingLevel?: 'h2' | 'h3' }
+const { d, sizes = '(max-width: 760px) 70vw, (max-width: 1100px) 33vw, 250px', headingLevel: H = 'h3' } = Astro.props;
+---
+<article class="dc">
+  <a class="dc__photo" href={url(`/likar/${d.slug}/`)} tabindex="-1" aria-hidden="true">
+    <Image src={d.photo} alt="" widths={[300, 450, 600]} sizes={sizes} />
+    <span class="dc__exp"><b class="num">{d.experience}</b> {yearsWord(d.experience)} досвіду</span>
+  </a>
+  <div class="dc__body">
+    <H class="dc__name"><a href={url(`/likar/${d.slug}/`)}>{d.first} {d.last}</a></H>
+    <p class="dc__role">{d.role}</p>
+    <a class="dc__link" href={url(`/likar/${d.slug}/`)} aria-label={`Профіль лікаря ${d.first} ${d.last}`}>Профіль <Icon name="arrow" size={16} /></a>
+  </div>
+</article>
+<style>
+  .dc { position: relative; display: grid; gap: 16px; color: var(--on-ink); }
+  .dc__photo {
+    position: relative; display: block;
+    aspect-ratio: 5 / 6;
+    border-radius: 200px 200px var(--r-l) var(--r-l);
+    overflow: hidden;
+    background: #0c0c0c;
+    isolation: isolate;
+  }
+  .dc__photo::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+  .dc__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform var(--t-slow) var(--ease), filter var(--t-slow); filter: saturate(0.92); }
+  .dc:hover .dc__photo :global(img) { transform: scale(1.04); filter: none; }
+  .dc__exp {
+    position: absolute; left: 14px; bottom: 14px;
+    padding: 7px 12px; border-radius: var(--r-pill);
+    font-size: var(--fs-xs); font-weight: 700;
+    background: rgba(18, 18, 18, 0.7); color: #fff; backdrop-filter: blur(8px);
+  }
+  .dc__exp b { color: var(--blue); font-size: 0.95rem; font-weight: 500; }
+  .dc__body { display: grid; gap: 4px; }
+  .dc__name { font-size: 1.2rem; letter-spacing: -0.02em; }
+  .dc__name a:hover { color: var(--blue); }
+  .dc__role { margin: 0; font-size: var(--fs-sm); color: var(--on-ink-muted); line-height: 1.45; }
+  .dc__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-family: var(--font-head); font-weight: 650; font-size: 0.875rem; color: var(--blue); }
+  .dc__link :global(svg) { transition: transform var(--t) var(--ease); }
+  .dc__link:hover :global(svg) { transform: translateX(3px); }
+</style>

@@ -1,0 +1,34 @@
+---
+import { url } from '../lib/url';
+interface Props { items: { label: string; href?: string }[] }
+const { items } = Astro.props;
+const all = [{ label: 'Головна', href: '/' }, ...items];
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((it, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: it.label,
+    ...(it.href ? { item: new URL(url(it.href), Astro.site).href } : {}),
+  })),
+};
+---
+<nav class="bc" aria-label="Навігаційний ланцюжок">
+  <ol>
+    {all.map((it, i) => (
+      <li>
+        {it.href && i < all.length - 1 ? <a href={url(it.href)}>{it.label}</a> : <span aria-current="page">{it.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<style>
+  .bc ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 0; font-size: var(--fs-xs); color: var(--on-ink-soft); }
+  .bc li { display: inline-flex; align-items: center; }
+  .bc li + li::before { content: '/'; margin: 0 10px; opacity: 0.5; }
+  .bc a { color: var(--on-ink-muted); transition: color var(--t-fast); }
+  .bc a:hover { color: var(--blue); }
+  .bc [aria-current] { color: var(--on-ink); }
+</style>

@@ -1,0 +1,71 @@
+---
+import type { PriceItem } from '../data/prices';
+interface Props { items: PriceItem[]; book?: string; showFree?: boolean; compact?: boolean }
+const { items, book, showFree = false, compact = false } = Astro.props;
+---
+<ul class:list={['pl', { 'pl--compact': compact }]}>
+  {showFree && (
+    <li class="pl__row pl__row--free" data-price-row data-name="Консультація безкоштовно">
+      <span class="pl__name">Консультація</span>
+      <span class="pl__dots" aria-hidden="true"></span>
+      <span class="pl__price">Безкоштовно</span>
+      <button class="pl__book" type="button" data-book={book ?? ''} data-book-msg="Консультація">Записатися</button>
+    </li>
+  )}
+  {items.map((p) => (
+    <li class="pl__row" data-price-row data-name={p.name}>
+      <span class="pl__name">
+        {p.name}
+        {p.note && <span class="pl__note">{p.note.replace('-15%', '−15%')}</span>}
+      </span>
+      <span class="pl__dots" aria-hidden="true"></span>
+      <span class="pl__price num">{p.price}</span>
+      <button class="pl__book" type="button" data-book={book ?? ''} data-book-msg={p.name}>Записатися</button>
+    </li>
+  ))}
+</ul>
+<style>
+  .pl { list-style: none; display: grid; }
+  .pl__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto 112px;
+    align-items: baseline;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pl__row[hidden] { display: none; }
+  .pl--compact .pl__row { padding: 13px 0; }
+  .pl__name { font-weight: 600; line-height: 1.4; max-width: 560px; }
+  .pl__note {
+    display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: var(--r-pill);
+    font-size: 0.75rem; font-weight: 700; color: #0a5a2f; background: #dff5e9; vertical-align: 2px; white-space: nowrap;
+  }
+  .pl__dots { border-bottom: 1.5px dotted var(--line-strong); transform: translateY(-4px); min-width: 16px; }
+  .pl__price { font-size: 1.12rem; font-weight: 500; white-space: nowrap; color: var(--text); }
+  .pl__row--free .pl__price { font-family: var(--font-head); font-weight: 700; font-size: 1rem; color: #0a7a40; }
+  .pl__book {
+    justify-self: end;
+    padding: 8px 14px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-head); font-weight: 650; font-size: 0.8rem;
+    color: var(--blue-deep);
+    background: var(--blue-tint);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity var(--t-fast), transform var(--t) var(--ease), background-color var(--t-fast), color var(--t-fast);
+  }
+  .pl__row:hover .pl__book, .pl__book:focus-visible { opacity: 1; transform: none; }
+  .pl__book:hover { background: var(--blue-deep); color: #fff; }
+  .pl__row:hover { background: linear-gradient(90deg, transparent, rgba(54, 188, 255, 0.05) 20%, rgba(54, 188, 255, 0.05) 80%, transparent); }
+  @media (hover: none), (max-width: 760px) {
+    .pl__row { grid-template-columns: 1fr auto; gap: 4px 16px; }
+    .pl__dots { display: none; }
+    .pl__book { display: none; }
+  }
+  @media (max-width: 480px) {
+    .pl__name { font-size: 0.94rem; }
+    .pl__price { font-size: 1rem; }
+  }
+</style>

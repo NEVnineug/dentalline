@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { services } from '../data/services';
+import { url } from '../lib/url';
+---
+<Base title="Сторінку не знайдено — Dental Line" description="Сторінку не знайдено." noindex>
+  <section class="nf theme-dark">
+    <div class="container nf__in">
+      <p class="nf__code num">404</p>
+      <h1 class="h1">Схоже, цієї сторінки не існує</h1>
+      <p class="lead">Можливо, посилання застаріло. Оберіть потрібний розділ або запишіться на консультацію.</p>
+      <div class="row">
+        <a class="btn btn--lg" href={url('/')}>На головну</a>
+        <button class="btn btn--ghost btn--lg" type="button" data-book>Записатися</button>
+      </div>
+      <ul class="nf__links">
+        {services.map((s) => <li><a class="link" href={url('/' + s.slug + '/')}>{s.nav} <Icon name="arrow" size={16} /></a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 100svh; display: grid; align-items: center; padding: calc(var(--header-h) + 40px) 0 80px; }
+  .nf__in { display: grid; gap: 22px; justify-items: start; }
+  .nf__code { margin: 0; font-size: clamp(5rem, 3rem + 10vw, 11rem); line-height: 0.9; color: var(--blue); }
+  .nf .lead { margin: 0; max-width: 560px; }
+  .nf__links { list-style: none; display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 24px; }
+</style>

@@ -1,0 +1,123 @@
+---
+import Icon from './Icon.astro';
+import LeadForm from './LeadForm.astro';
+import { site } from '../data/site';
+interface Props {
+  title?: string;
+  lead?: string;
+  service?: string;
+  showMap?: boolean;
+  id?: string;
+}
+const {
+  title = 'Запишіться на <span class="accent">безкоштовну</span> консультацію',
+  lead = 'Лікар огляне, відповість на всі запитання та запропонує план лікування. Залиште контакти — ми зв’яжемося з вами, щоб підібрати зручний час.',
+  service,
+  showMap = true,
+  id = 'booking-section',
+} = Astro.props;
+---
+<section class="section theme-dark cta" id={id} aria-labelledby={`${id}-title`}>
+  <svg class="cta__line" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-20 330 C 300 380, 520 120, 860 170 S 1300 60, 1460 30" fill="none" stroke="currentColor" stroke-width="1.5" />
+  </svg>
+  <div class="container cta__grid">
+    <div class="cta__info" data-reveal>
+      <p class="eyebrow">Запис на прийом</p>
+      <h2 class="h2" id={`${id}-title`} set:html={title} />
+      <p class="lead">{lead}</p>
+      <ul class="cta__contacts">
+        <li>
+          <span class="cta__ic"><Icon name="phone" size={20} /></span>
+          <span>
+            {site.phones.map((p, i) => <a class="cta__phone" href={p.href}>{p.display}{i === 0 ? '' : ''}</a>)}
+          </span>
+        </li>
+        <li>
+          <span class="cta__ic"><Icon name="pin" size={20} /></span>
+          <a href={site.map.link} target="_blank" rel="noopener">{site.addressFull}</a>
+        </li>
+        <li>
+          <span class="cta__ic"><Icon name="clock" size={20} /></span>
+          <span>{site.hours.slice(0, 2).map((h) => <span class="cta__hours"><span>{h.days}</span> {h.time}</span>)}</span>
+        </li>
+      </ul>
+      <div class="row" style="--row:10px">
+        <a class="btn btn--ghost btn--sm" href={site.social.viber}><Icon name="viber" size={18} />Viber</a>
+        <a class="btn btn--ghost btn--sm" href={site.social.telegram} target="_blank" rel="noopener"><Icon name="telegram" size={18} />Telegram</a>
+        <a class="btn btn--ghost btn--sm" href={site.social.instagram} target="_blank" rel="noopener"><Icon name="instagram" size={18} />Instagram</a>
+      </div>
+    </div>
+    <div class="cta__card" data-reveal style="--d:1">
+      <p class="cta__card-title">Онлайн-запис</p>
+      <p class="cta__card-sub">Займе менше хвилини</p>
+      <LeadForm id={id + '-form'} service={service} source={id} />
+    </div>
+  </div>
+  {showMap && (
+    <div class="container">
+      <div class="cta__map" data-reveal>
+        <iframe
+          src={site.map.embed}
+          title="Dental Line на карті: Івано-Франківськ, вулиця Івасюка, 78"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+        <a class="cta__map-card" href={site.map.link} target="_blank" rel="noopener">
+          <Icon name="pin" size={20} />
+          <span><b>Dental Line</b><br />{site.addressFull}</span>
+          <Icon name="arrow-up-right" size={18} />
+        </a>
+      </div>
+    </div>
+  )}
+</section>
+<style>
+  .cta { overflow: hidden; }
+  .cta__line { position: absolute; inset: 0; width: 100%; height: 100%; color: rgba(54, 188, 255, 0.28); pointer-events: none; }
+  .cta__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: clamp(40px, 6vw, 96px); align-items: center; }
+  .cta__info { display: grid; gap: 22px; }
+  .cta__info .eyebrow, .cta__info .lead { margin: 0; }
+  .cta__info .lead { max-width: 560px; }
+  .cta__contacts { list-style: none; display: grid; gap: 16px; margin: 8px 0; }
+  .cta__contacts li { display: flex; align-items: flex-start; gap: 14px; color: var(--on-ink); }
+  .cta__contacts a:hover { color: var(--blue); }
+  .cta__ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgba(54, 188, 255, 0.1); color: var(--blue); }
+  .cta__contacts li > span:last-child, .cta__contacts li > a { padding-top: 10px; }
+  .cta__phone { display: inline-block; margin-right: 18px; font-family: var(--font-head); font-weight: 650; font-size: 1.15rem; }
+  .cta__hours { display: inline-block; margin-right: 18px; }
+  .cta__hours span { color: var(--on-ink-muted); }
+  .cta__card {
+    padding: clamp(24px, 3.5vw, 40px);
+    border-radius: var(--r-xl);
+    background: var(--white);
+    color: var(--text);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
+  }
+  .cta__card-title { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; }
+  .cta__card-sub { margin: 4px 0 22px; color: var(--text-soft); font-size: var(--fs-sm); }
+  .cta__map {
+    position: relative;
+    margin-top: clamp(56px, 7vw, 96px);
+    height: clamp(300px, 34vw, 440px);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    background: var(--ink-2);
+    border: 1px solid var(--ink-line);
+  }
+  .cta__map iframe { width: 100%; height: 100%; border: 0; filter: grayscale(0.85) invert(0.9) hue-rotate(180deg) contrast(0.9); }
+  .cta__map-card {
+    position: absolute; left: 20px; bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px; border-radius: var(--r-m);
+    background: var(--white); color: var(--text);
+    box-shadow: var(--shadow-l);
+    font-size: var(--fs-sm); line-height: 1.4;
+    transition: transform var(--t) var(--ease);
+  }
+  .cta__map-card:hover { transform: translateY(-3px); }
+  .cta__map-card :global(svg:first-child) { color: var(--blue-deep); }
+  @media (max-width: 960px) {
+    .cta__grid { grid-template-columns: 1fr; }
+  }
+</style>
