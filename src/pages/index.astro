@@ -133,7 +133,7 @@ const jsonLd = {
 
       <div class="hero__media">
         <div class="hero__frame" aria-hidden="true"></div>
-        <div class="hero__video arch">
+        <div class="hero__video photo">
           <video
             src={url('/media/clinic.mp4')}
             poster={posterImg.src}
@@ -268,7 +268,7 @@ const jsonLd = {
   <section class="section theme-white about" id="about" aria-labelledby="about-title">
     <div class="container about__grid">
       <div class="about__media" data-reveal>
-        <div class="about__main arch">
+        <div class="about__main photo">
           <Image src={gMicro} alt="Лікар Dental Line працює з мікроскопом" widths={[400, 600, 800]} sizes="(max-width: 900px) 80vw, 480px" />
         </div>
         <div class="about__small">
@@ -455,7 +455,7 @@ const jsonLd = {
     position: absolute;
     inset: -22px 22px 22px -22px;
     border: 1.5px solid var(--blue);
-    border-radius: var(--r-arch);
+    border-radius: calc(var(--r-l) + 10px);
     opacity: 0.55;
   }
   .hero__video { position: relative; aspect-ratio: 4 / 5; background: #1a1a1a; box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5); }
@@ -639,7 +639,7 @@ const jsonLd = {
   .about__small {
     position: absolute; right: 0; bottom: 0;
     width: 42%; aspect-ratio: 1;
-    border-radius: 50%; overflow: hidden;
+    border-radius: var(--r-l); overflow: hidden;
     border: 8px solid var(--white);
     box-shadow: var(--shadow-m);
   }
@@ -708,10 +708,10 @@ const jsonLd = {
   .clinic__ph { overflow: hidden; border-radius: var(--r-l); background: var(--ink-2); }
   .clinic__ph :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
   .clinic__ph:hover :global(img) { transform: scale(1.04); }
-  .clinic__ph--a { aspect-ratio: 3 / 4; border-radius: 200px 200px var(--r-l) var(--r-l); }
+  .clinic__ph--a { aspect-ratio: 3 / 4; }
   .clinic__ph--b { aspect-ratio: 3 / 4; margin-top: 64px; }
   .clinic__ph--c { aspect-ratio: 3 / 4; margin-top: -64px; }
-  .clinic__ph--d { aspect-ratio: 3 / 4; border-radius: var(--r-l) var(--r-l) 200px 200px; }
+  .clinic__ph--d { aspect-ratio: 3 / 4; }
   @media (max-width: 900px) {
     .clinic__grid { grid-template-columns: 1fr; }
   }

@@ -69,7 +69,6 @@
   --r-l: 26px;
   --r-xl: 36px;
   --r-pill: 999px;
-  --r-arch: 999px 999px var(--r-l) var(--r-l);
 
   /* — Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -585,9 +584,9 @@ dialog {
   height: 16px;
 }
 
-/* Arch photo mask — фірмовий мотив з оригінального сайту */
-.arch {
-  border-radius: var(--r-arch);
+/* Фото з заокругленими кутами */
+.photo {
+  border-radius: var(--r-l);
   overflow: hidden;
   isolation: isolate;
 }
