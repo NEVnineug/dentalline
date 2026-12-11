@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:pages": "BASE_PATH=/dentalline astro build --outDir docs && touch docs/.nojekyll"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "^5.2.0",

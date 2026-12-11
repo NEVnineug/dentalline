@@ -65,7 +65,8 @@ URL збережені з попереднього сайту, тож зовні
 ## Деплой
 
 - **Будь-який статичний хостинг** (Netlify, Vercel, Cloudflare Pages, звичайний хостинг): виконати `npm run build` і викласти вміст `dist/`.
-- **GitHub Pages**: workflow `.github/workflows/pages.yml` збирає сайт з `BASE_PATH=/dentalline` при пуші в `main`. У налаштуваннях репозиторію треба вибрати *Pages → Source: GitHub Actions*. Endpoint форми задається змінною репозиторію `PUBLIC_FORM_ENDPOINT` (*Settings → Secrets and variables → Actions → Variables*).
+- **GitHub Pages з папки `docs/`** (найпростіше): готова збірка лежить у `docs/`. У репозиторії відкрийте *Settings → Pages → Build and deployment*, виберіть *Source: Deploy from a branch*, гілку `claude/vibrant-wright-tqwhsg` і папку `/docs`, натисніть *Save*. Сайт з'явиться за адресою https://nevnineug.github.io/dentalline/. Після змін у коді оновіть збірку командою `npm run build:pages` і закомітьте `docs/`.
+- **GitHub Pages через Actions**: workflow `.github/workflows/pages.yml` збирає сайт з `BASE_PATH=/dentalline` при пуші в `main`. У налаштуваннях репозиторію треба вибрати *Pages → Source: GitHub Actions*. Endpoint форми задається змінною репозиторію `PUBLIC_FORM_ENDPOINT` (*Settings → Secrets and variables → Actions → Variables*).
 
 ## Що варто уточнити клініці
 
